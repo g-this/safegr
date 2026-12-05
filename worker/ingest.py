@@ -16,7 +16,7 @@ import requests
 from bs4 import BeautifulSoup
 from PIL import Image
 
-from common import UA, d1, gemini_json, insert, log
+from common import UA, QuotaExhausted, d1, gemini_json, insert, log
 from taxonomy import NATIONWIDE, NOMOI, PRODUCT_TAXONOMY
 
 BASE = "https://www.efet.gr"
@@ -168,13 +168,16 @@ def main():
             insert(build_row(item_id, url, image, ai))
             done += 1
             log(f"saved efet-{item_id}: {ai['title_el']} (image: {'yes' if image else 'no'})")
+        except QuotaExhausted as e:
+            log(f"STOP: {e}. Remaining items are retried on the next run.")
+            break
         except Exception as e:  # one bad item must not stop the run
             failed += 1
             log(f"FAILED {url}: {e}")
-        time.sleep(7)  # stay inside Gemini free-tier rate limits
+        time.sleep(12)  # stay inside Gemini free-tier rate limits
     log(f"done: {done} saved, {failed} failed")
     if failed and not done:
-        sys.exit(1)
+        sys.exit(1)  # real errors only; a quota stop exits cleanly
 
 
 if __name__ == "__main__":

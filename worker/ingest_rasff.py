@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 
 import requests
 
-from common import UA, d1, gemini_json, insert, log
+from common import UA, QuotaExhausted, d1, gemini_json, insert, log
 from taxonomy import NATIONWIDE, PRODUCT_TAXONOMY
 
 URL = "https://webgate.ec.europa.eu/rasff-window/backend/public/notification/search/consolidated/en/"
@@ -127,10 +127,13 @@ def main():
             })
             done += 1
             log(f"saved {rid}: {ai['title_el']}")
+        except QuotaExhausted as e:
+            log(f"STOP: {e}. Remaining items are retried on the next run.")
+            break
         except Exception as e:
             failed += 1
             log(f"FAILED {rid}: {e}")
-        time.sleep(7)
+        time.sleep(12)
     log(f"done: {done} saved, {failed} failed")
     if failed and not done:
         sys.exit(1)

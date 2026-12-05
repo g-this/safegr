@@ -1,6 +1,7 @@
 """Shared helpers: logging, Cloudflare D1 REST access, Gemini structured output."""
 import json
 import os
+import re
 import time
 
 import requests
@@ -8,7 +9,14 @@ import requests
 UA = {"User-Agent": "asfales.gr ingest (+https://asfales.gr)"}
 
 MODEL = os.getenv("GEMINI_MODEL") or "gemini-3.8-flash"
-GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
+# Tried in order when the main model is rate-limited, over quota or timing out.
+FALLBACKS = [m.strip() for m in (os.getenv("GEMINI_FALLBACK_MODELS") or "gemini-3.5-flash-lite,gemini-3.1-flash-lite").split(",") if m.strip()]
+MODELS = [MODEL] + [m for m in FALLBACKS if m != MODEL]
+
+
+class QuotaExhausted(RuntimeError):
+    """Every configured Gemini model is out of quota or unavailable for this run."""
+
 
 COLS = ["id", "reference_code", "source_agency", "source_url", "published_at", "domain_type",
         "category_el", "category_en", "subcategory_el", "subcategory_en", "nomos_el",
@@ -36,6 +44,17 @@ def insert(row):
        [row[c] for c in COLS])
 
 
+_dead = set()  # models given up on for the rest of this run
+
+
+def _retry_delay(resp):
+    m = re.search(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"', resp.text)
+    if m:
+        return min(float(m.group(1)) + 2, 65)
+    ra = resp.headers.get("Retry-After", "")
+    return min(float(ra), 65) if ra.replace(".", "", 1).isdigit() else 30
+
+
 def gemini_json(prompt, schema, text):
     body = {
         "contents": [{"parts": [{"text": f"{prompt}\n{text}"}]}],
@@ -43,19 +62,41 @@ def gemini_json(prompt, schema, text):
                              "responseSchema": schema},
     }
     last = None
-    for attempt in range(4):
-        try:
-            r = requests.post(GEMINI_URL, json=body, timeout=120,
-                              headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
-        except requests.RequestException as e:  # timeouts, connection resets
-            last = e
-            time.sleep(10 * (attempt + 1))
+    for model in MODELS:
+        if model in _dead:
             continue
-        if r.status_code in (429, 500, 503):
-            last = RuntimeError(f"Gemini {r.status_code}")
-            time.sleep(15 * (attempt + 1))
-            continue
-        if not r.ok:
-            raise RuntimeError(f"Gemini {r.status_code} ({MODEL}): {r.text[:300]}")
-        return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
-    raise RuntimeError(f"Gemini unavailable after retries: {last}")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        for attempt in range(3):
+            try:
+                r = requests.post(url, json=body, timeout=60,
+                                  headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+            except requests.RequestException as e:  # timeout / connection reset
+                last = f"{model}: {type(e).__name__}"
+                time.sleep(5)
+                continue
+            if r.status_code == 429:
+                last = f"{model}: 429 {r.text[:200]!r}"
+                if "PerDay" in r.text or "per day" in r.text.lower():
+                    log(f"model {model}: daily quota used up, switching model")
+                    _dead.add(model)
+                    break
+                wait = _retry_delay(r)
+                log(f"model {model}: rate limited, waiting {wait:.0f}s")
+                time.sleep(wait)
+                continue
+            if r.status_code in (500, 503):
+                last = f"{model}: {r.status_code}"
+                time.sleep(10 * (attempt + 1))
+                continue
+            if r.status_code == 404:
+                log(f"model {model}: not found, switching model")
+                _dead.add(model)
+                last = f"{model}: 404"
+                break
+            if not r.ok:
+                raise RuntimeError(f"Gemini {r.status_code} ({model}): {r.text[:300]}")
+            return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+        else:
+            log(f"model {model}: giving up for this run")
+            _dead.add(model)
+    raise QuotaExhausted(f"Gemini unavailable ({last})")
