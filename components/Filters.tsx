@@ -2,10 +2,17 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLang } from './LangProvider';
-import { NOMOI, TAXONOMY, type Named } from '@/lib/nomoi';
+import { NOMOI, TAXONOMY, type Named, type Tab } from '@/lib/nomoi';
+import type { Key } from '@/lib/i18n';
 
-interface State { tab: 'product' | 'water'; nomos: string; cat: string; sub: string; q: string }
+interface State { tab: Tab; nomos: string; cat: string; sub: string; q: string }
 type Props = State & { subs: Named[] };
+
+const TABS: { id: Tab; label: Key }[] = [
+  { id: 'product', label: 'tabProducts' },
+  { id: 'import', label: 'tabImports' },
+  { id: 'water', label: 'tabWater' },
+];
 
 export default function Filters({ subs, ...state }: Props) {
   const router = useRouter();
@@ -13,7 +20,7 @@ export default function Filters({ subs, ...state }: Props) {
   const [text, setText] = useState(state.q);
 
   const nomoi = useMemo(() => [...NOMOI].sort((a, b) => a[lang].localeCompare(b[lang], lang)), [lang]);
-  const cats = TAXONOMY.filter((c) => c.domain === state.tab);
+  const cats = TAXONOMY.filter((c) => c.domain === (state.tab === 'water' ? 'water' : 'product'));
 
   const go = (patch: Partial<State>) => {
     const next = { ...state, ...patch };
@@ -29,22 +36,28 @@ export default function Filters({ subs, ...state }: Props) {
   return (
     <section className="filters">
       <div className="tabs" role="tablist">
-        {(['product', 'water'] as const).map((tab) => (
-          <button key={tab} type="button" role="tab" aria-selected={state.tab === tab}
-            onClick={() => { setText(''); go({ tab, cat: '', sub: '', q: '' }); }}>
-            {t(tab === 'product' ? 'tabProducts' : 'tabWater')}
+        {TABS.map(({ id, label }) => (
+          <button key={id} type="button" role="tab" aria-selected={state.tab === id}
+            onClick={() => { setText(''); go({ tab: id, cat: '', sub: '', q: '' }); }}>
+            {t(label)}
           </button>
         ))}
       </div>
 
-      <label className="field">
-        <span>{t('nomos')}</span>
-        <select value={state.nomos} onChange={(e) => go({ nomos: e.target.value })}>
-          <option value="">{t('allNomoi')}</option>
-          {nomoi.map((n) => <option key={n.el} value={n.el}>{n[lang]}</option>)}
-        </select>
-      </label>
-      {state.nomos && <p className="hint">{t(state.tab === 'product' ? 'nationwideNote' : 'waterNote')}</p>}
+      {state.tab === 'import' ? (
+        <p className="hint">{t('importsNote')}</p>
+      ) : (
+        <>
+          <label className="field">
+            <span>{t('nomos')}</span>
+            <select value={state.nomos} onChange={(e) => go({ nomos: e.target.value })}>
+              <option value="">{t('allNomoi')}</option>
+              {nomoi.map((n) => <option key={n.el} value={n.el}>{n[lang]}</option>)}
+            </select>
+          </label>
+          {state.nomos && <p className="hint">{t(state.tab === 'product' ? 'nationwideNote' : 'waterNote')}</p>}
+        </>
+      )}
 
       <form className="search" role="search" onSubmit={submit}>
         <input type="search" aria-label={t('searchLabel')} placeholder={t('searchPlaceholder')}

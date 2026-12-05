@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import AdSlot from '@/components/AdSlot';
 import AlertCard from '@/components/AlertCard';
 import T from '@/components/T';
+import { pickAd } from '@/lib/ads';
 import { getAlertById } from '@/lib/db';
 import { SITE_URL } from '@/lib/i18n';
+import { safeUrl } from '@/lib/safe';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,8 +19,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!a) return { title: 'Η ειδοποίηση δεν βρέθηκε' };
 
   const url = `${SITE_URL}/alert/${a.id}`;
-  // Facebook does not render SVG: /public/og-default.png (1200x630) is required for alerts without an official image.
-  const image = new URL(a.image_url || '/og-default.png', SITE_URL).toString();
+  // Facebook does not render SVG: /public/og-default.png (1200x630) is the fallback for alerts without an official image.
+  const image = safeUrl(a.image_url) ?? `${SITE_URL}/og-default.png`;
 
   return {
     title: a.title_el,
@@ -43,10 +46,13 @@ export default async function AlertPage({ params }: Params) {
   const a = await getAlertById(id);
   if (!a) notFound();
 
+  const tab = a.domain_type === 'water' ? 'water' : a.is_import_watchlist ? 'import' : 'product';
+
   return (
     <main className="wrap">
       <p><Link href="/" className="back"><T k="back" /></Link></p>
       <AlertCard alert={a} full />
+      <AdSlot ad={pickAd('bottom', tab, a.nomos_el)} />
     </main>
   );
 }

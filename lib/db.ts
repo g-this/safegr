@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { NATIONWIDE } from './i18n';
+import type { Tab } from './nomoi';
 
 export interface Alert {
   id: string;
@@ -29,7 +30,7 @@ export interface Alert {
 }
 
 export interface AlertFilters {
-  domain: 'product' | 'water';
+  tab: Tab;
   nomos?: string;
   category?: string;
   subcategory?: string;
@@ -39,12 +40,17 @@ export interface AlertFilters {
 
 const db = () => getCloudflareContext().env.DB;
 
-export async function getAlerts(f: AlertFilters): Promise<{ alerts: Alert[]; hasMore: boolean }> {
-  const where = ['domain_type = ?'];
-  const args: (string | number)[] = [f.domain];
+/** WHERE fragments for a tab: products = Greek recalls, import = EU/international alerts, water = water advisories. */
+function tabWhere(tab: Tab): { where: string[]; args: (string | number)[] } {
+  if (tab === 'water') return { where: ["domain_type = 'water'"], args: [] };
+  return { where: ["domain_type = 'product'", 'is_import_watchlist = ?'], args: [tab === 'import' ? 1 : 0] };
+}
 
-  if (f.nomos) {
-    if (f.domain === 'product') {
+export async function getAlerts(f: AlertFilters): Promise<{ alerts: Alert[]; hasMore: boolean }> {
+  const { where, args } = tabWhere(f.tab);
+
+  if (f.nomos && f.tab !== 'import') {
+    if (f.tab === 'product') {
       where.push('(nomos_el = ? OR nomos_el = ?)'); // regional + nationwide
       args.push(f.nomos, NATIONWIDE);
     } else {
@@ -74,14 +80,13 @@ export const getAlertById = cache(async (id: string): Promise<Alert | null> => {
   return db().prepare('SELECT * FROM alerts WHERE id = ?').bind(id).first<Alert>();
 });
 
-export async function getSubcategories(
-  domain: 'product' | 'water',
-  categoryEl?: string,
-): Promise<{ el: string; en: string }[]> {
-  const sql = `SELECT DISTINCT subcategory_el AS el, subcategory_en AS en FROM alerts
-               WHERE domain_type = ?${categoryEl ? ' AND category_el = ?' : ''} ORDER BY subcategory_el`;
-  const stmt = db().prepare(sql);
-  const { results } = await (categoryEl ? stmt.bind(domain, categoryEl) : stmt.bind(domain)).all<{ el: string; en: string }>();
+export async function getSubcategories(tab: Tab, categoryEl?: string): Promise<{ el: string; en: string }[]> {
+  const { where, args } = tabWhere(tab);
+  if (categoryEl) { where.push('category_el = ?'); args.push(categoryEl); }
+  const { results } = await db()
+    .prepare(`SELECT DISTINCT subcategory_el AS el, subcategory_en AS en FROM alerts WHERE ${where.join(' AND ')} ORDER BY subcategory_el`)
+    .bind(...args)
+    .all<{ el: string; en: string }>();
   return results;
 }
 

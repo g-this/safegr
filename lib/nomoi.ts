@@ -97,3 +97,5 @@ export const TAXONOMY: Category[] = [
 
 export const iconFor = (categoryEl: string, domain: string) =>
   TAXONOMY.find((c) => c.el === categoryEl)?.icon ?? (domain === 'water' ? '💧' : '📦');
+
+export type Tab = "product" | "import" | "water";

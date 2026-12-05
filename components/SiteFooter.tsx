@@ -9,6 +9,7 @@ export default function SiteFooter() {
       <div className="wrap">
         <p>{t('footer')}</p>
         <p><Link href="/privacy-terms">{t('privacy')}</Link></p>
+        <p className="copyright">{t('copyright')}</p>
       </div>
     </footer>
   );

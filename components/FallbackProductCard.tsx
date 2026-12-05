@@ -9,7 +9,11 @@ export default function FallbackProductCard({ alert: a }: { alert: Alert }) {
   return (
     <div className="fallback">
       <div className="fb-head">
-        <span className="fb-logo">asfales<span>.gr</span></span>
+        <span className="fb-logo">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon.svg" alt="" width={28} height={28} />
+          asfales<span>.gr</span>
+        </span>
         <span className="fb-icon" aria-hidden="true">{iconFor(a.category_el, a.domain_type)}</span>
       </div>
       <p className="fb-brand">{a.brand_name}</p>

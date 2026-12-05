@@ -1,9 +1,12 @@
 'use client';
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { useLang } from './LangProvider';
 import FallbackProductCard from './FallbackProductCard';
+import ShareButtons from './ShareButtons';
 import { NATIONWIDE, severityMeta } from '@/lib/i18n';
 import { findNomos } from '@/lib/nomoi';
+import { safeUrl } from '@/lib/safe';
 import type { Alert } from '@/lib/db';
 
 export default function AlertCard({ alert: a, full = false }: { alert: Alert; full?: boolean }) {
@@ -18,10 +21,12 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
   const date = new Date(a.published_at).toLocaleDateString(en ? 'en-GB' : 'el-GR', {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Athens',
   });
+  const image = safeUrl(a.image_url);
+  const source = safeUrl(a.source_url);
   const Heading = full ? 'h1' : 'h2';
 
   return (
-    <article className="card">
+    <article className="card" style={{ '--sev': sev.bg } as CSSProperties}>
       <div className="badges">
         <span className="sev" style={{ background: sev.bg, color: sev.fg }}>
           <b>{a.severity}/5</b> {t(sev.key)}
@@ -34,10 +39,10 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
         <span className="tag tag-nomos">{nomos}</span>
       </p>
 
-      {a.image_url ? (
+      {image ? (
         <figure className="media">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={a.image_url} alt={title} loading={full ? 'eager' : 'lazy'} />
+          <img src={image} alt={title} loading={full ? 'eager' : 'lazy'} referrerPolicy="no-referrer" />
           <figcaption>{t('photo')}: {a.image_credit || a.source_agency}</figcaption>
         </figure>
       ) : (
@@ -48,7 +53,7 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
         {full ? title : <Link href={`/alert/${a.id}`}>{title}</Link>}
       </Heading>
 
-      {a.image_url && (
+      {image && (
         <>
           <p className="brand">{a.brand_name}</p>
           <p className="ref"><span>{t('productInfo')}</span>{a.product_ref}</p>
@@ -61,13 +66,16 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
         <p className="origin"><b>{t('origin')}:</b> {a.origin_country_el}</p>
       )}
 
-      {!full && <Link href={`/alert/${a.id}`} className="btn">{t('details')}</Link>}
+      <div className="actions">
+        {!full && <Link href={`/alert/${a.id}`} className="btn">{t('details')}</Link>}
+        <ShareButtons id={a.id} title={title} compact={!full} />
+      </div>
 
       <footer className="source">
         <p><b>{t('source')}:</b> {a.source_agency}</p>
         <p>{t('refCode')}: {a.reference_code}</p>
         <p>{t('published')}: {date}</p>
-        <a href={a.source_url} target="_blank" rel="noopener noreferrer">{t('openSource')}</a>
+        {source && <a href={source} target="_blank" rel="noopener noreferrer">{t('openSource')}</a>}
       </footer>
     </article>
   );
