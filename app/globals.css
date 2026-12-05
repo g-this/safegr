@@ -19,7 +19,8 @@ main.wrap { padding-top: 16px; padding-bottom: 40px; min-height: 60vh; }
 
 .site-header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 3px solid var(--teal-bright); padding: calc(8px + env(safe-area-inset-top)) 0 6px; }
 .header-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.logo-link img { display: block; height: 38px; width: auto; }
+.logo-link img { display: block; height: 52px; width: auto; }
+@media (min-width: 768px) { .logo-link img { height: 64px; } }
 .tagline { margin: 2px auto 0; color: var(--muted); font-size: .85rem; }
 .lang-switch { display: flex; border: 2px solid var(--navy); border-radius: 10px; overflow: hidden; }
 .lang-switch button { min-width: 50px; min-height: 44px; border: 0; background: #fff; color: var(--navy); font-weight: 700; cursor: pointer; }
