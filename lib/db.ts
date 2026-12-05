@@ -42,7 +42,7 @@ const db = () => getCloudflareContext().env.DB;
 
 /** WHERE fragments for a tab: products = Greek recalls, import = EU/international alerts, water = water advisories. */
 function tabWhere(tab: Tab): { where: string[]; args: (string | number)[] } {
-  if (tab === 'water') return { where: ["domain_type = 'water'", "published_at >= date('now', '-45 days')"], args: [] };
+  if (tab === 'water') return { where: ["domain_type = 'water'", "published_at >= date('now', '-30 days')"], args: [] };
   return { where: ["domain_type = 'product'", 'is_import_watchlist = ?'], args: [tab === 'import' ? 1 : 0] };
 }
 

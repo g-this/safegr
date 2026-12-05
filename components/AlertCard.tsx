@@ -21,6 +21,10 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
   const date = new Date(a.published_at).toLocaleDateString(en ? 'en-GB' : 'el-GR', {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Athens',
   });
+  const ageDays = Math.max(0, Math.floor((Date.now() - new Date(a.published_at).getTime()) / 86400000));
+  const ago = en
+    ? ageDays === 0 ? 'today' : ageDays === 1 ? '1 day ago' : `${ageDays} days ago`
+    : ageDays === 0 ? 'σήμερα' : ageDays === 1 ? 'πριν 1 ημέρα' : `πριν ${ageDays} ημέρες`;
   const image = safeUrl(a.image_url);
   const source = safeUrl(a.source_url);
   const Heading = full ? 'h1' : 'h2';
@@ -52,6 +56,10 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
       <Heading className="card-title">
         {full ? title : <Link href={`/alert/${a.id}`}>{title}</Link>}
       </Heading>
+
+      <p className={`pubdate${ageDays > 30 ? ' old' : ''}`} suppressHydrationWarning>
+        {date} · {ago}
+      </p>
 
       {image && (
         <>

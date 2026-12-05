@@ -3,7 +3,7 @@
 For every supplier in water_sources.SOURCES: fetch its pages, follow links whose text/URL looks like a
 water-quality notice (same domain only), read the notice, let Gemini decide whether it is a real
 drinking-water quality notice and which regional unit it concerns. A broken site never stops the run.
-Env: GEMINI_API_KEY, CF_ACCOUNT_ID, CF_API_TOKEN, D1_DATABASE_ID. Optional: WATER_MAX_NEW (10), WATER_SINCE_DAYS (45), WATER_LINKS (6 per supplier)
+Env: GEMINI_API_KEY, CF_ACCOUNT_ID, CF_API_TOKEN, D1_DATABASE_ID. Optional: WATER_MAX_NEW (10), WATER_SINCE_DAYS (30), WATER_LINKS (6 per supplier)
 """
 import hashlib
 import json
@@ -131,7 +131,7 @@ def candidate_links(src, per_source):
 def main():
     max_new = int(os.getenv("WATER_MAX_NEW") or "10")
     per_source = int(os.getenv("WATER_LINKS") or "6")
-    since = (datetime.now(timezone.utc) - timedelta(days=int(os.getenv("WATER_SINCE_DAYS") or "45"))).strftime("%Y-%m-%d")
+    since = (datetime.now(timezone.utc) - timedelta(days=int(os.getenv("WATER_SINCE_DAYS") or "30"))).strftime("%Y-%m-%d")
 
     d1("CREATE TABLE IF NOT EXISTS ingest_skips (id TEXT PRIMARY KEY)")
     known = {r["id"] for r in d1("SELECT id FROM alerts WHERE domain_type = 'water'")}
@@ -158,20 +158,25 @@ def main():
             if (not ai["is_water_quality_notice"] or ai["is_resolved"]
                     or (date and date < since) or date > datetime.now(timezone.utc).strftime("%Y-%m-%d")):
                 d1("INSERT OR IGNORE INTO ingest_skips (id) VALUES (?)", [rid])
-                log(f"skip: {rid} {label[:60]}")
+                why = ("not a quality notice" if not ai["is_water_quality_notice"] else
+                       "resolved" if ai["is_resolved"] else f"too old ({date})" if date and date < since else "bad date")
+                log(f"skip [{why}]: {rid} {label[:60]}")
                 continue
             nomos = ai["nomos_el"] if ai["nomos_el"] in src["nomoi"] else src["default"]
             sub = ai["subcategory"] if ai["subcategory"] in WATER_SUBS else "advisory"
             now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             insert({
-                "id": rid, "reference_code": rid, "source_agency": src["name"], "source_url": url,
+                "id": rid, "reference_code": rid,
+                "source_agency": src["name"] if src.get("verified", True) else f"{src['name']} (μη επαληθευμένο)",
+                "source_url": url,
                 "published_at": f"{date}T00:00:00Z" if date else now,
                 "domain_type": "water", "category_el": WATER_CATEGORY[0], "category_en": WATER_CATEGORY[1],
                 "subcategory_el": WATER_SUBS[sub][0], "subcategory_en": WATER_SUBS[sub][1],
                 "nomos_el": nomos, "origin_country_el": None, "is_import_watchlist": 0,
                 "brand_name": src["name"], "product_ref": (ai["areas_el"] or label)[:200],
                 "severity": max(1, min(5, int(ai["severity"]))),
-                "title_el": ai["title_el"], "title_en": ai["title_en"],
+                "title_el": ("" if src.get("verified", True) else "⚠ ") + ai["title_el"],
+                "title_en": ("" if src.get("verified", True) else "⚠ ") + ai["title_en"],
                 "abstract_el": ai["abstract_el"], "abstract_en": ai["abstract_en"],
                 "image_url": None, "image_credit": None, "created_at": now,
             })
