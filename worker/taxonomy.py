@@ -105,3 +105,12 @@ PRODUCT_TAXONOMY = {
         "Καλλυντικά & Συμπληρώματα": "Cosmetics & Supplements",
     }),
 }
+
+
+# Water notices. Names must match TAXONOMY in lib/nomoi.ts.
+WATER_CATEGORY = ("Ποιότητα Νερού", "Water Quality")
+WATER_SUBS = {
+    "microbiological": ("Μικροβιολογικό Νερού", "Microbiological"),
+    "chemical": ("Χημικό / Νιτρικά", "Chemical / Nitrates"),
+    "advisory": ("Προληπτική Διακοπή / Μη Πόσιμο", "Boil-Water / Non-Potable Advisory"),
+}

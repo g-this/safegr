@@ -2,13 +2,13 @@
 
 Uses the public RASFF Window backend (unofficial, undocumented: it can change). If the response
 shape is not recognised the script logs what it received and exits with an error.
-Env: GEMINI_API_KEY, CF_ACCOUNT_ID, CF_API_TOKEN, D1_DATABASE_ID. Optional: MAX_NEW (default 10), FETCH (default 50)
+Env: GEMINI_API_KEY, CF_ACCOUNT_ID, CF_API_TOKEN, D1_DATABASE_ID. Optional: MAX_NEW (default 10), FETCH per page (default 100, max 100), RASFF_PAGES (default 2), SINCE_DAYS (default 180)
 """
 import json
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import requests
 
@@ -48,8 +48,10 @@ Use ONLY what the record says. Never invent brands, batches, shops or places. Ig
 - product_name_el: the product in short plain Greek (e.g. «Φιστίκια», «Κοτόπουλο κατεψυγμένο»).
 - product_ref: the original English subject line followed by the origin country.
 - severity 1-5: 5 = dangerous pathogen (Listeria, Salmonella, E. coli) or serious toxin; 4 = serious chemical/allergen/foreign-body risk; 3 = caution; 1-2 = minor or precautionary.
-- title_el: short plain Greek headline. title_en: English headline.
-- abstract_el / abstract_en: 2-3 calm sentences: WHAT was reported, WHY it can be unsafe, WHAT to do. State that this is a European-level alert and that consumers should check whether they have the product; do NOT claim it is sold in Greece.
+- title_el: short headline (max ~70 characters) in EVERYDAY Greek that a non-expert understands at a glance. Format: «<product> – <simple reason>». Plain words only: Salmonella -> «σαλμονέλα»; Listeria -> «λιστέρια»; aflatoxins -> «τοξική ουσία από μούχλα»; foreign bodies -> «ξένα σώματα (π.χ. πλαστικό, γυαλί)»; unauthorised ingredient -> «μη επιτρεπόμενο συστατικό»; pesticide residues -> «υπολείμματα φυτοφαρμάκων». Do not write «ειδοποίηση» or «προειδοποίηση» as the whole title.
+  Good titles: «Κεμπάπ κοτόπουλο από Πολωνία – σαλμονέλα», «Πατατάκια – βρέθηκε πλαστικό».
+- title_en: same idea as a plain-English headline (no jargon).
+- abstract_el / abstract_en: 2-3 short, simple sentences: WHAT was reported, WHY it can be unsafe, WHAT to do. Explain any technical term in a few plain words once. State that this is a European-level alert and that consumers should check whether they have the product; do NOT claim it is sold in Greece.
 """
 
 
@@ -76,26 +78,37 @@ def parse_date(s):
 
 
 def main():
-    max_new = int(os.getenv("MAX_NEW", "10"))
-    fetch = int(os.getenv("FETCH", "50"))
+    max_new = int(os.getenv("MAX_NEW") or "10")
+    per_page = min(int(os.getenv("FETCH") or "100"), 100)
+    pages = int(os.getenv("RASFF_PAGES") or "2")
+    since = (datetime.now(timezone.utc) - timedelta(days=int(os.getenv("SINCE_DAYS") or "180"))).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     d1("CREATE TABLE IF NOT EXISTS ingest_skips (id TEXT PRIMARY KEY)")
     known = {r["id"] for r in d1("SELECT id FROM alerts WHERE source_agency = 'EU RASFF'")}
     known |= {r["id"] for r in d1("SELECT id FROM ingest_skips WHERE id LIKE 'rasff-%'")}
 
-    r = requests.post(URL, json={"parameters": {"pageNumber": 1, "itemsPerPage": fetch}},
-                      headers={**UA, "Content-Type": "application/json"}, timeout=40)
-    r.raise_for_status()
-    recs = records(r.json())
-    if not recs:
-        log("RASFF response not recognised. First 600 chars: " + r.text[:600])
-        sys.exit(1)
+    recs = []
+    for page_no in range(1, pages + 1):
+        r = requests.post(URL, json={"parameters": {"pageNumber": page_no, "itemsPerPage": per_page}},
+                          headers={**UA, "Content-Type": "application/json"}, timeout=40)
+        r.raise_for_status()
+        page = records(r.json())
+        if not page:
+            if page_no == 1:
+                log("RASFF response not recognised. First 600 chars: " + r.text[:600])
+                sys.exit(1)
+            break
+        recs += page
+        if len(page) < per_page:
+            break
+        time.sleep(1)
     log(f"RASFF returned {len(recs)} records; sample keys: {sorted(recs[0].keys())}")
 
     todo = []
     for rec in recs:
         key = rec.get("notifId") or rec.get("reference")
-        if key and f"rasff-{key}" not in known:
+        when = parse_date(rec.get("ecValidationDate") or rec.get("validationDate") or "")
+        if key and f"rasff-{key}" not in known and when >= since:
             todo.append((str(key), rec))
     log(f"{len(todo)} new RASFF notifications (processing up to {max_new})")
 

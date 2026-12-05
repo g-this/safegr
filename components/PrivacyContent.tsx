@@ -28,6 +28,10 @@ const SECTIONS = [
     el: { h: 'Αποποίηση ευθύνης', p: ['Το περιεχόμενο είναι ενημερωτικό και δεν αποτελεί ιατρική ή νομική συμβουλή. Το asfales.gr δεν είναι επίσημη υπηρεσία και δεν συνδέεται με τον ΕΦΕΤ, την Ευρωπαϊκή Επιτροπή ή οποιαδήποτε ΔΕΥΑ. Αν καταναλώσατε προϊόν που αφορά ανάκληση και αισθάνεστε αδιαθεσία, επικοινωνήστε με τον γιατρό σας· σε επείγουσα ανάγκη καλέστε το 112. Δεν εγγυόμαστε την πληρότητα ή την επικαιρότητα των ειδοποιήσεων.'] },
     en: { h: 'Disclaimer', p: ['Content is informational and is not medical or legal advice. asfales.gr is not an official service and is not affiliated with EFET, the European Commission or any water utility. If you consumed a recalled product and feel unwell, contact your doctor; in an emergency call 112. We do not guarantee that alerts are complete or up to date.'] },
   },
+  {
+    el: { h: 'Επικοινωνία', p: ['Για ερωτήσεις, διορθώσεις ή αιτήματα (για παράδειγμα αφαίρεση ή ενημέρωση μιας ειδοποίησης), γράψτε μας στο contact@asfales.gr.', 'Διαχειριστής της ιστοσελίδας: Angel123 (ψευδώνυμο).'] },
+    en: { h: 'Contact', p: ['For questions, corrections or requests (for example removing or updating an alert), write to contact@asfales.gr.', 'Website operator: Angel123 (nickname).'] },
+  },
 ];
 
 export default function PrivacyContent() {
