@@ -1,0 +1,74 @@
+'use client';
+import Link from 'next/link';
+import { useLang } from './LangProvider';
+import FallbackProductCard from './FallbackProductCard';
+import { NATIONWIDE, severityMeta } from '@/lib/i18n';
+import { findNomos } from '@/lib/nomoi';
+import type { Alert } from '@/lib/db';
+
+export default function AlertCard({ alert: a, full = false }: { alert: Alert; full?: boolean }) {
+  const { lang, t } = useLang();
+  const en = lang === 'en';
+  const title = (en ? a.title_en : a.title_el) || a.title_el;
+  const abstract = (en ? a.abstract_en : a.abstract_el) || a.abstract_el;
+  const category = (en ? a.category_en : a.category_el) || a.category_el;
+  const sub = (en ? a.subcategory_en : a.subcategory_el) || a.subcategory_el;
+  const nomos = a.nomos_el === NATIONWIDE ? t('nationwide') : en ? findNomos(a.nomos_el)?.en ?? a.nomos_el : a.nomos_el;
+  const sev = severityMeta(a.severity);
+  const date = new Date(a.published_at).toLocaleDateString(en ? 'en-GB' : 'el-GR', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Athens',
+  });
+  const Heading = full ? 'h1' : 'h2';
+
+  return (
+    <article className="card">
+      <div className="badges">
+        <span className="sev" style={{ background: sev.bg, color: sev.fg }}>
+          <b>{a.severity}/5</b> {t(sev.key)}
+        </span>
+        {a.is_import_watchlist ? <span className="tag tag-import">{t('importWatch')}</span> : null}
+      </div>
+
+      <p className="crumb">
+        {category} › {sub}
+        <span className="tag tag-nomos">{nomos}</span>
+      </p>
+
+      {a.image_url ? (
+        <figure className="media">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={a.image_url} alt={title} loading={full ? 'eager' : 'lazy'} />
+          <figcaption>{t('photo')}: {a.image_credit || a.source_agency}</figcaption>
+        </figure>
+      ) : (
+        <FallbackProductCard alert={a} />
+      )}
+
+      <Heading className="card-title">
+        {full ? title : <Link href={`/alert/${a.id}`}>{title}</Link>}
+      </Heading>
+
+      {a.image_url && (
+        <>
+          <p className="brand">{a.brand_name}</p>
+          <p className="ref"><span>{t('productInfo')}</span>{a.product_ref}</p>
+        </>
+      )}
+
+      <p className="abstract">{abstract}</p>
+
+      {full && a.origin_country_el && (
+        <p className="origin"><b>{t('origin')}:</b> {a.origin_country_el}</p>
+      )}
+
+      {!full && <Link href={`/alert/${a.id}`} className="btn">{t('details')}</Link>}
+
+      <footer className="source">
+        <p><b>{t('source')}:</b> {a.source_agency}</p>
+        <p>{t('refCode')}: {a.reference_code}</p>
+        <p>{t('published')}: {date}</p>
+        <a href={a.source_url} target="_blank" rel="noopener noreferrer">{t('openSource')}</a>
+      </footer>
+    </article>
+  );
+}
