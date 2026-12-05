@@ -1,7 +1,8 @@
 """Ingest ΕΦΕΤ recall press releases -> Gemini structuring -> Cloudflare D1.
 
 Env: GEMINI_API_KEY, CF_ACCOUNT_ID, CF_API_TOKEN, D1_DATABASE_ID
-Optional: PAGES (listing pages to scan, default 2), PAGE_SIZE (default 20), MAX_NEW (default 15)
+Optional: GEMINI_MODEL (default gemini-3.8-flash), PAGES (listing pages to scan, default 2),
+          PAGE_SIZE (default 20), MAX_NEW (default 15)
 """
 import hashlib
 import json
@@ -22,7 +23,8 @@ LIST_URL = BASE + "/index.php/el/enimerosi/deltia-typou/anakleiseis-cat"
 ITEM_RE = re.compile(r"/anakleiseis-cat/item/(\d+)")
 UA = {"User-Agent": "asfales.gr ingest (+https://asfales.gr)"}
 
-GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+MODEL = os.getenv("GEMINI_MODEL") or "gemini-3.8-flash"
+GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
 
 CATS = list(PRODUCT_TAXONOMY)
 SUBS = [s for _, (_, subs) in PRODUCT_TAXONOMY.items() for s in subs]
@@ -129,7 +131,7 @@ def gemini(text, url):
     body = {
         "contents": [{"parts": [{"text": f"{PROMPT}\nSOURCE URL: {url}\n\nTEXT:\n{text}"}]}],
         "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json",
-                             "responseSchema": SCHEMA, "thinkingConfig": {"thinkingBudget": 0}},
+                             "responseSchema": SCHEMA},
     }
     for attempt in range(4):
         r = requests.post(GEMINI_URL, json=body, timeout=90,
@@ -137,7 +139,8 @@ def gemini(text, url):
         if r.status_code in (429, 500, 503):
             time.sleep(15 * (attempt + 1))
             continue
-        r.raise_for_status()
+        if not r.ok:
+            raise RuntimeError(f"Gemini {r.status_code} ({MODEL}): {r.text[:300]}")
         return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
     raise RuntimeError("Gemini unavailable after retries")
 
