@@ -81,26 +81,50 @@ def page_text(html):
     return re.sub(r"\s+", " ", soup.get_text(" ", strip=True))
 
 
-def candidate_links(src, per_source):
-    host = urlparse(src["pages"][0]).netloc.removeprefix("www.")
-    seen, out = set(), []
-    for page in src["pages"]:
-        try:
-            html = fetch(page)
-        except Exception as e:
-            log(f"{src['name']}: cannot read {page}: {e}")
+# link titles that look like an actual incident notice (accent-stripped)
+STRICT = re.compile(r"ποσιμ|βρασμ|βραστ|μολυνσ|επιμολυνσ|μικροβιολογ|νιτρικ|θολοτητ|ακαταλληλ|απαγορευ|"
+                    r"εκτακτ|αλλοιωσ|χρωμα|οσμη|boil|contaminat|not drinkable", re.I)
+# links that lead to a news / announcements section
+SECTION = re.compile(r"ανακοινωσ|νεα|δελτι|ενημερωσ|ειδησ|news|press|announce", re.I)
+STATIC = re.compile(r"τιμολογ|λογαριασμ|αιτηση|συνδεση|μισθωσ|διαγωνισ|προμηθει|εξοικονομ|βεβαιωση", re.I)
+
+
+def same_site_links(page, html, host):
+    for a in BeautifulSoup(html, "html.parser").find_all("a", href=True):
+        url = urljoin(page, a["href"]).split("#")[0]
+        u = urlparse(url)
+        if u.scheme not in ("http", "https") or u.netloc.removeprefix("www.") != host:
             continue
-        for a in BeautifulSoup(html, "html.parser").find_all("a", href=True):
-            url = urljoin(page, a["href"]).split("#")[0]
-            u = urlparse(url)
-            if u.scheme not in ("http", "https") or u.netloc.removeprefix("www.") != host or url in seen:
+        if re.search(r"\.(pdf|jpg|jpeg|png|gif|zip|docx?|xlsx?)$", u.path, re.I):
+            continue
+        yield url, a.get_text(" ", strip=True)[:200]
+
+
+def candidate_links(src, per_source):
+    """Level 1: the configured pages. Level 2: their news/announcement sections (max 3).
+    Keep only links whose title looks like an incident notice."""
+    host = urlparse(src["pages"][0]).netloc.removeprefix("www.")
+    seen, out, sections = set(), [], []
+    pages = list(src["pages"])
+    for level in (1, 2):
+        for page in pages:
+            try:
+                html = fetch(page)
+            except Exception as e:
+                log(f"{src['name']}: cannot read {page}: {e}")
                 continue
-            if re.search(r"\.(pdf|jpg|jpeg|png|gif|zip|docx?|xlsx?)$", u.path, re.I):
-                continue
-            label = a.get_text(" ", strip=True)
-            if KEYWORDS.search(txt(label) + " " + txt(u.path)):
-                seen.add(url)
-                out.append((url, label[:200]))
+            for url, label in same_site_links(page, html, host):
+                key = txt(label) + " " + txt(urlparse(url).path)
+                if STATIC.search(key):
+                    continue
+                if STRICT.search(key) and url not in seen:
+                    seen.add(url)
+                    out.append((url, label))
+                elif level == 1 and SECTION.search(key) and url not in sections and url not in pages:
+                    sections.append(url)
+        pages = sections[:3]
+        if level == 1 and out and len(out) >= per_source:
+            break
     return out[:per_source]
 
 
