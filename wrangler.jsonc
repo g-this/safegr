@@ -7,5 +7,9 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "d1_databases": [
     { "binding": "DB", "database_name": "asfales-db", "database_id": "7daf6e49-438b-4f8c-b5f3-712b8323e6b2" }
+  ],
+  "routes": [
+    { "pattern": "asfales.gr", "custom_domain": true },
+    { "pattern": "www.asfales.gr", "custom_domain": true }
   ]
 }
