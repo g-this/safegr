@@ -61,10 +61,15 @@ export async function getAlerts(f: AlertFilters): Promise<{ alerts: Alert[]; has
   if (f.category) { where.push('category_el = ?'); args.push(f.category); }
   if (f.subcategory) { where.push('subcategory_el = ?'); args.push(f.subcategory); }
   if (f.q) {
-    const like = `%${f.q.replace(/[\\%_]/g, '\\$&')}%`;
+    // every word must match somewhere; Greek text is matched as typed, lower-case and upper-case
+    // (SQLite LIKE only ignores case for ASCII)
     const cols = ['title_el', 'title_en', 'brand_name', 'product_ref', 'abstract_el', 'abstract_en'];
-    where.push('(' + cols.map((c) => `${c} LIKE ? ESCAPE '\\'`).join(' OR ') + ')');
-    args.push(...cols.map(() => like));
+    for (const word of f.q.split(/\s+/).filter(Boolean).slice(0, 4)) {
+      const forms = [...new Set([word, word.toLocaleLowerCase('el'), word.toLocaleUpperCase('el')])];
+      const likes = forms.map((w) => `%${w.replace(/[\\%_]/g, '\\$&')}%`);
+      where.push('(' + cols.flatMap((c) => likes.map(() => `${c} LIKE ? ESCAPE '\\'`)).join(' OR ') + ')');
+      args.push(...cols.flatMap(() => likes));
+    }
   }
 
   const limit = f.limit ?? 20;
@@ -96,4 +101,21 @@ export async function getRecentAlertIds(limit: number): Promise<{ id: string; pu
     .bind(limit)
     .all<{ id: string; published_at: string }>();
   return results;
+}
+
+/** Serious (severity 4-5) alerts of the last 48 hours for a tab. */
+export async function getUrgent(tab: Tab, limit = 3): Promise<Alert[]> {
+  const { where, args } = tabWhere(tab);
+  where.push('severity >= 4', "published_at >= datetime('now', '-48 hours')");
+  const { results } = await db()
+    .prepare(`SELECT * FROM alerts WHERE ${where.join(' AND ')} ORDER BY severity DESC, published_at DESC LIMIT ?`)
+    .bind(...args, limit)
+    .all<Alert>();
+  return results;
+}
+
+/** When the ingest last stored anything (created_at of the newest row), or null. */
+export async function getLastUpdate(): Promise<string | null> {
+  const row = await db().prepare('SELECT MAX(created_at) AS t FROM alerts').first<{ t: string | null }>();
+  return row?.t ?? null;
 }

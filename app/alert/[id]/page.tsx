@@ -48,8 +48,21 @@ export default async function AlertPage({ params }: Params) {
 
   const tab = a.domain_type === 'water' ? 'water' : a.is_import_watchlist ? 'import' : 'product';
 
+  const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline: a.title_el.slice(0, 110),
+    description: a.abstract_el,
+    datePublished: a.published_at,
+    inLanguage: 'el',
+    mainEntityOfPage: `${SITE_URL}/alert/${a.id}`,
+    publisher: { '@type': 'Organization', name: 'asfales.gr', url: SITE_URL },
+    ...(safeUrl(a.image_url) ? { image: [safeUrl(a.image_url)] } : {}),
+  }).replace(/</g, '\\u003c');
+
   return (
     <main className="wrap">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <p><Link href="/" className="back"><T k="back" /></Link></p>
       <AlertCard alert={a} full />
       <AdSlot ad={pickAd('bottom', tab, a.nomos_el)} />

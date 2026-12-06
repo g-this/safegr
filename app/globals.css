@@ -113,3 +113,12 @@ main.wrap { padding-top: 16px; padding-bottom: 40px; min-height: 60vh; }
 
 .pubdate { margin: 2px 0 8px; font-size: .85rem; font-weight: 600; color: #4b5b63; }
 .pubdate.old { color: #8a6d00; }
+
+.urgent { background: #fff7ed; border: 1px solid #fdba74; border-left: 5px solid #c2410c; border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; }
+.urgent h2 { margin: 0 0 6px; font-size: .95rem; color: #9a3412; }
+.urgent ul { margin: 0; padding-left: 18px; }
+.urgent li { margin: 3px 0; }
+.urgent a { color: #7c2d12; font-weight: 600; }
+.tag-withdrawn { background: #e5e7eb; color: #374151; }
+.updated, .stale { text-align: center; font-size: .8rem; color: #5b6770; margin: 14px 0 0; }
+.stale { color: #8a6d00; font-weight: 600; }

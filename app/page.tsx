@@ -6,7 +6,7 @@ import Filters from '@/components/Filters';
 import InstallBanner from '@/components/InstallBanner';
 import T from '@/components/T';
 import { pickAd } from '@/lib/ads';
-import { getAlerts, getSubcategories } from '@/lib/db';
+import { getAlerts, getLastUpdate, getSubcategories, getUrgent } from '@/lib/db';
 import { NOMOI, TAXONOMY, type Tab } from '@/lib/nomoi';
 
 export const dynamic = 'force-dynamic';
@@ -26,10 +26,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const q = one('q').trim().slice(0, 80);
   const limit = Math.min(Math.max(Number(one('limit')) || PAGE, PAGE), 100);
 
-  const [{ alerts, hasMore }, subs] = await Promise.all([
+  const unfiltered = !nomos && !cat && !sub && !q && limit === PAGE;
+  const [{ alerts, hasMore }, subs, urgent, lastUpdate] = await Promise.all([
     getAlerts({ tab, nomos, category: cat, subcategory: sub, q, limit }),
     tab === 'water' || cat ? getSubcategories(tab, cat || undefined) : Promise.resolve([]),
+    unfiltered ? getUrgent(tab) : Promise.resolve([]),
+    getLastUpdate(),
   ]);
+  const stale = !lastUpdate || Date.now() - new Date(lastUpdate.replace(' ', 'T') + 'Z').getTime() > 12 * 3600 * 1000;
+  const updatedText = lastUpdate
+    ? new Date(lastUpdate.replace(' ', 'T') + 'Z').toLocaleString('el-GR', { timeZone: 'Europe/Athens', dateStyle: 'medium', timeStyle: 'short' })
+    : '';
 
   const more = new URLSearchParams();
   if (tab !== 'product') more.set('tab', tab);
@@ -44,8 +51,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       <InstallBanner />
       <Filters tab={tab} nomos={nomos} cat={cat} sub={sub} q={q} subs={subs} />
 
+      {urgent.length > 0 && (
+        <section className="urgent" aria-label="urgent">
+          <h2><T k="urgentTitle" /></h2>
+          <ul>
+            {urgent.map((u) => (
+              <li key={u.id}><Link href={`/alert/${u.id}`}>{u.title_el}</Link></li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {alerts.length === 0 ? (
-        <p className="empty"><T k="empty" /></p>
+        <p className="empty"><T k={tab === 'water' && !nomos && !cat && !sub && !q ? 'waterEmpty' : 'empty'} /></p>
       ) : (
         <ul className="list">
           {alerts.map((a, i) => (
@@ -62,6 +80,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       )}
 
       <AdSlot ad={bottomAd} />
+
+      {stale && <p className="stale"><T k="stale" /></p>}
+      {updatedText && <p className="updated"><T k="updated" />: {updatedText}</p>}
     </main>
   );
 }

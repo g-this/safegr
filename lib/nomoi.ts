@@ -86,6 +86,14 @@ export const TAXONOMY: Category[] = [
   },
   { el: 'Καλλυντικά & Συμπληρώματα', en: 'Cosmetics & Supplements', domain: 'product', icon: '🧴', subs: [] },
   {
+    el: 'Φάρμακα & Ιατροτεχνολογικά', en: 'Medicines & Medical Devices', domain: 'product', icon: '💊',
+    subs: [
+      { el: 'Φάρμακα ανθρώπινης χρήσης', en: 'Human Medicines' },
+      { el: 'Κτηνιατρικά Φάρμακα', en: 'Veterinary Medicines' },
+      { el: 'Ιατροτεχνολογικά', en: 'Medical Devices' },
+    ],
+  },
+  {
     el: 'Ποιότητα Νερού', en: 'Water Quality', domain: 'water', icon: '💧',
     subs: [
       { el: 'Μικροβιολογικό Νερού', en: 'Microbiological' },

@@ -25,6 +25,7 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
   const ago = en
     ? ageDays === 0 ? 'today' : ageDays === 1 ? '1 day ago' : `${ageDays} days ago`
     : ageDays === 0 ? 'σήμερα' : ageDays === 1 ? 'πριν 1 ημέρα' : `πριν ${ageDays} ημέρες`;
+  const withdrawn = /απόσυρση ειδοποίησης|αποσύρθηκε η ειδοποίηση|ακύρωση ειδοποίησης|withdrawn|withdrawal of (the )?(alert|notification)/i.test(`${a.title_el} ${a.title_en} ${a.abstract_el}`);
   const image = safeUrl(a.image_url);
   const source = safeUrl(a.source_url);
   const Heading = full ? 'h1' : 'h2';
@@ -36,6 +37,7 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
           <b>{a.severity}/5</b> {t(sev.key)}
         </span>
         {a.is_import_watchlist ? <span className="tag tag-import">{t('importWatch')}</span> : null}
+        {withdrawn ? <span className="tag tag-withdrawn">{t('withdrawn')}</span> : null}
       </div>
 
       <p className="crumb">

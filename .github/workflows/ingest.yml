@@ -64,3 +64,15 @@ jobs:
         env:
           WATER_MAX_NEW: ${{ inputs.water_max_new || '10' }}
         run: python worker/ingest_water.py
+      - name: ΕΟΦ recalls (medicines, devices)
+        if: ${{ !cancelled() }}
+        run: python worker/ingest_eof.py
+      - name: EU Safety Gate (non-food, Europe)
+        if: ${{ !cancelled() }}
+        run: python worker/ingest_safetygate.py
+      - name: Post serious alerts to Facebook
+        if: ${{ !cancelled() }}
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: python worker/post_facebook.py

@@ -100,6 +100,11 @@ PRODUCT_TAXONOMY = {
         "Οικιακά Σκεύη": "Kitchenware",
         "Ηλεκτρικές Συσκευές": "Electronics",
     }),
+    "Φάρμακα & Ιατροτεχνολογικά": ("Medicines & Medical Devices", {
+        "Φάρμακα ανθρώπινης χρήσης": "Human Medicines",
+        "Κτηνιατρικά Φάρμακα": "Veterinary Medicines",
+        "Ιατροτεχνολογικά": "Medical Devices",
+    }),
     # No subcategories in the spec: the subcategory repeats the category.
     "Καλλυντικά & Συμπληρώματα": ("Cosmetics & Supplements", {
         "Καλλυντικά & Συμπληρώματα": "Cosmetics & Supplements",
