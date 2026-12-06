@@ -95,6 +95,22 @@ def find_date(text):
     return ""
 
 
+def listing_date(a):
+    """Date shown next to a link on the listing page: nearest parent block that holds one recall link only."""
+    node = a
+    for _ in range(5):
+        node = node.parent
+        if node is None or node.name in ("body", "html"):
+            break
+        links = {x["href"] for x in node.find_all("a", href=True) if RECALL.search(txt(x.get_text(" ", strip=True)))}
+        if len(links) > 1:
+            break
+        d = find_date(node.get_text(" ", strip=True))
+        if d:
+            return d
+    return ""
+
+
 def candidates(src):
     try:
         html = fetch(src["url"])
@@ -113,7 +129,7 @@ def candidates(src):
         key = txt(label)
         if RECALL.search(key) and not NOT_PRODUCT.search(key):
             seen.add(url)
-            out.append((url, label[:200], src["sub"]))
+            out.append((url, label[:200], src["sub"], listing_date(a)))
     return out
 
 
@@ -129,17 +145,17 @@ def main():
     todo = []
     for src in SOURCES:
         found = candidates(src)
-        new = [(u, l, s) for u, l, s in found if "eof-" + hashlib.sha1(u.encode()).hexdigest()[:16] not in known]
+        new = [(u, l, s, d) for u, l, s, d in found if "eof-" + hashlib.sha1(u.encode()).hexdigest()[:16] not in known]
         log(f"ΕΟΦ {src['sub']}: {len(found)} recall links, {len(new)} new")
         todo += new
 
     done = failed = 0
-    for url, label, sub in todo[:max_new]:
+    for url, label, sub, ldate in todo[:max_new]:
         rid = "eof-" + hashlib.sha1(url.encode()).hexdigest()[:16]
         try:
             text = page_text(fetch(url))[:5000]
             ai = gemini_json(PROMPT, SCHEMA, f"LINK TEXT: {label}\nPAGE TEXT:\n{text}")
-            date = ai["date"] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", ai["date"] or "") else find_date(text)
+            date = ldate or (ai["date"] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", ai["date"] or "") else find_date(text))
             if date and date > today:
                 date = ""
             if not date:

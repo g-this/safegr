@@ -84,6 +84,13 @@ export const TAXONOMY: Category[] = [
       { el: 'Ηλεκτρικές Συσκευές', en: 'Electronics' },
     ],
   },
+  {
+    el: 'Οχήματα', en: 'Vehicles', domain: 'product', icon: '🚗',
+    subs: [
+      { el: 'Αυτοκίνητα', en: 'Cars' },
+      { el: 'Μοτοσικλέτες & Ποδήλατα', en: 'Motorcycles & Bikes' },
+    ],
+  },
   { el: 'Καλλυντικά & Συμπληρώματα', en: 'Cosmetics & Supplements', domain: 'product', icon: '🧴', subs: [] },
   {
     el: 'Φάρμακα & Ιατροτεχνολογικά', en: 'Medicines & Medical Devices', domain: 'product', icon: '💊',

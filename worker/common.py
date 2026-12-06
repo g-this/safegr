@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import sys
 import time
 
 import requests
@@ -26,6 +27,37 @@ COLS = ["id", "reference_code", "source_agency", "source_url", "published_at", "
 
 def log(msg):
     print(msg, flush=True)
+    m = re.match(r"done: (\d+) saved, (\d+) failed", str(msg))
+    if m:
+        _record_run("ok" if not (int(m.group(2)) and not int(m.group(1))) else "error", int(m.group(1)), int(m.group(2)), "")
+
+
+def _source_name():
+    n = os.path.basename(sys.argv[0] or "worker").removesuffix(".py").removeprefix("ingest_")
+    return "efet" if n in ("ingest", "") else n
+
+
+def _record_run(status, saved, failed, note):
+    """Remember the last run of this collector for the /status page. Never breaks a collector."""
+    try:
+        now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        d1("CREATE TABLE IF NOT EXISTS source_runs (source TEXT PRIMARY KEY, ran_at TEXT, last_ok_at TEXT, "
+           "status TEXT, saved INTEGER, failed INTEGER, note TEXT)")
+        d1("INSERT INTO source_runs (source, ran_at, last_ok_at, status, saved, failed, note) VALUES (?,?,?,?,?,?,?) "
+           "ON CONFLICT(source) DO UPDATE SET ran_at=excluded.ran_at, status=excluded.status, saved=excluded.saved, "
+           "failed=excluded.failed, note=excluded.note, "
+           "last_ok_at=CASE WHEN excluded.status='ok' THEN excluded.ran_at ELSE source_runs.last_ok_at END",
+           [_source_name(), now, now if status == "ok" else None, status, saved, failed, note[:300]])
+    except Exception:
+        pass
+
+
+def _crash_hook(exc_type, exc, tb):
+    _record_run("error", 0, 0, f"{exc_type.__name__}: {exc}")
+    sys.__excepthook__(exc_type, exc, tb)
+
+
+sys.excepthook = _crash_hook
 
 
 def d1(sql, params=None):

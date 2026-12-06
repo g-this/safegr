@@ -105,6 +105,10 @@ PRODUCT_TAXONOMY = {
         "Κτηνιατρικά Φάρμακα": "Veterinary Medicines",
         "Ιατροτεχνολογικά": "Medical Devices",
     }),
+    "Οχήματα": ("Vehicles", {
+        "Αυτοκίνητα": "Cars",
+        "Μοτοσικλέτες & Ποδήλατα": "Motorcycles & Bikes",
+    }),
     # No subcategories in the spec: the subcategory repeats the category.
     "Καλλυντικά & Συμπληρώματα": ("Cosmetics & Supplements", {
         "Καλλυντικά & Συμπληρώματα": "Cosmetics & Supplements",

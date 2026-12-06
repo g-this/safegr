@@ -120,3 +120,42 @@ export async function getLastUpdate(): Promise<string | null> {
   const row = await db().prepare('SELECT MAX(created_at) AS t FROM alerts').first<{ t: string | null }>();
   return row?.t ?? null;
 }
+
+export interface SourceRun {
+  source: string;
+  ran_at: string;
+  last_ok_at: string | null;
+  status: string;
+  saved: number;
+  failed: number;
+  note: string | null;
+}
+
+/** Last run of every collector (table written by worker/common.py); empty until the first run after the update. */
+export async function getSourceRuns(): Promise<SourceRun[]> {
+  try {
+    const { results } = await db().prepare('SELECT * FROM source_runs ORDER BY source').all<SourceRun>();
+    return results;
+  } catch {
+    return [];
+  }
+}
+
+export interface Stats {
+  total: number;
+  last30: number;
+  byMonth: { month: string; n: number }[];
+  byCategory: { el: string; en: string; n: number }[];
+  bySource: { source: string; n: number }[];
+}
+
+export async function getStats(): Promise<Stats> {
+  const [t, l, m, c, s] = await Promise.all([
+    db().prepare('SELECT COUNT(*) AS n FROM alerts').first<{ n: number }>(),
+    db().prepare("SELECT COUNT(*) AS n FROM alerts WHERE published_at >= date('now', '-30 days')").first<{ n: number }>(),
+    db().prepare("SELECT substr(published_at, 1, 7) AS month, COUNT(*) AS n FROM alerts WHERE published_at >= date('now', '-12 months') GROUP BY month ORDER BY month").all<{ month: string; n: number }>(),
+    db().prepare('SELECT category_el AS el, category_en AS en, COUNT(*) AS n FROM alerts GROUP BY category_el, category_en ORDER BY n DESC').all<{ el: string; en: string; n: number }>(),
+    db().prepare('SELECT source_agency AS source, COUNT(*) AS n FROM alerts GROUP BY source_agency ORDER BY n DESC').all<{ source: string; n: number }>(),
+  ]);
+  return { total: t?.n ?? 0, last30: l?.n ?? 0, byMonth: m.results, byCategory: c.results, bySource: s.results };
+}
