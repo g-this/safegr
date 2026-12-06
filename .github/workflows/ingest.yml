@@ -4,20 +4,75 @@ on:
   schedule:
     - cron: "0 */2 * * *"
   workflow_dispatch:
+    inputs:
+      pages:
+        description: "EFET listing pages to scan (20 recalls each)"
+        default: "5"
+      max_new:
+        description: "Max new EFET recalls to process in this run"
+        default: "15"
+      rasff_pages:
+        description: "RASFF pages to scan (100 notifications each)"
+        default: "2"
+      rasff_max_new:
+        description: "Max new RASFF notifications to process in this run"
+        default: "10"
+      since_days:
+        description: "RASFF: ignore notifications older than this many days"
+        default: "180"
+      water_max_new:
+        description: "Max new water notices to process in this run"
+        default: "10"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false
 
 jobs:
   ingest:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -r worker/requirements.txt
-      - run: python worker/ingest.py
+      - name: EFET recalls (Greece)
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+          PAGES: ${{ inputs.pages || '5' }}
+          MAX_NEW: ${{ inputs.max_new || '15' }}
+        run: python worker/ingest.py
+      - name: EU RASFF (imports)
+        if: ${{ !cancelled() }}
+        env:
+          RASFF_PAGES: ${{ inputs.rasff_pages || '2' }}
+          MAX_NEW: ${{ inputs.rasff_max_new || '10' }}
+          SINCE_DAYS: ${{ inputs.since_days || '180' }}
+        run: python worker/ingest_rasff.py
+      - name: Water notices (suppliers)
+        if: ${{ !cancelled() }}
+        env:
+          WATER_MAX_NEW: ${{ inputs.water_max_new || '10' }}
+        run: python worker/ingest_water.py
+      - name: ΕΟΦ recalls (medicines, devices)
+        if: ${{ !cancelled() }}
+        run: python worker/ingest_eof.py
+      - name: EU Safety Gate (non-food, Europe)
+        if: ${{ !cancelled() }}
+        run: python worker/ingest_safetygate.py
+      - name: Post serious alerts to Facebook
+        if: ${{ !cancelled() }}
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: python worker/post_facebook.py
