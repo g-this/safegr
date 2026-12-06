@@ -20,7 +20,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
 
   const tab: Tab = ['water', 'import', 'health'].includes(one('tab')) ? (one('tab') as Tab) : 'product';
   const domain = tab === 'water' ? 'water' : 'product';
-  const nomos = tab !== 'import' && tab !== 'health' && NOMOI.some((n) => n.el === one('nomos')) ? one('nomos') : '';
+  const nomos = tab === 'water' && NOMOI.some((n) => n.el === one('nomos')) ? one('nomos') : '';
   const cat = TAXONOMY.some((c) => c.domain === domain && c.el === one('cat')) ? one('cat') : '';
   const sub = one('sub').slice(0, 80);
   const q = one('q').trim().slice(0, 80);
@@ -33,9 +33,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
     unfiltered ? getUrgent(tab) : Promise.resolve([]),
     getLastUpdate(),
   ]);
-  const stale = !lastUpdate || Date.now() - new Date(lastUpdate.replace(' ', 'T') + 'Z').getTime() > 12 * 3600 * 1000;
-  const updatedText = lastUpdate
-    ? new Date(lastUpdate.replace(' ', 'T') + 'Z').toLocaleString('el-GR', { timeZone: 'Europe/Athens', dateStyle: 'medium', timeStyle: 'short' })
+  // created_at is stored either as 'YYYY-MM-DD HH:MM:SS' (older rows) or 'YYYY-MM-DDTHH:MM:SSZ'
+  const lastDate = lastUpdate ? new Date(lastUpdate.endsWith('Z') ? lastUpdate : lastUpdate.replace(' ', 'T') + 'Z') : null;
+  const lastOk = lastDate !== null && !Number.isNaN(lastDate.getTime());
+  const stale = !lastOk || Date.now() - lastDate.getTime() > 12 * 3600 * 1000;
+  const updatedText = lastOk
+    ? lastDate.toLocaleString('el-GR', { timeZone: 'Europe/Athens', dateStyle: 'medium', timeStyle: 'short' })
     : '';
 
   const more = new URLSearchParams();

@@ -9,6 +9,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: SITE_URL, changeFrequency: 'hourly' },
     { url: `${SITE_URL}/privacy-terms` },
+    { url: `${SITE_URL}/high` },
+    { url: `${SITE_URL}/sources` },
+    { url: `${SITE_URL}/guide` },
+    { url: `${SITE_URL}/check` },
+    { url: `${SITE_URL}/stats` },
     ...rows.map((r) => ({ url: `${SITE_URL}/alert/${r.id}`, lastModified: r.published_at })),
   ];
 }

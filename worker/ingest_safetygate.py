@@ -183,7 +183,7 @@ def main():
                 "title_el": ai["title_el"], "title_en": ai["title_en"],
                 "abstract_el": ai["abstract_el"], "abstract_en": ai["abstract_en"],
                 "image_url": None, "image_credit": None, "created_at": now,
-            })
+            }, extra_text=json.dumps(obj.get("barcode", ""), ensure_ascii=False))
             done += 1
             log(f"saved {rid}: {ai['title_el']}")
         except QuotaExhausted as e:

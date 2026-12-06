@@ -1,0 +1,71 @@
+'use client';
+import { useState } from 'react';
+import { useLang } from './LangProvider';
+import { SITE_URL } from '@/lib/i18n';
+import type { Alert } from '@/lib/db';
+
+/** Extra blocks on the full alert page: what to check, severity legend, print, copy-ready post text, report an error. */
+export default function AlertExtras({ alert: a }: { alert: Alert }) {
+  const { lang } = useLang();
+  const en = lang === 'en';
+  const [copied, setCopied] = useState(false);
+  const url = `${SITE_URL}/alert/${a.id}`;
+  const title = (en ? a.title_en : a.title_el) || a.title_el;
+  const abstract = (en ? a.abstract_en : a.abstract_el) || a.abstract_el;
+  const recorded = new Date(a.created_at.includes('T') ? a.created_at : a.created_at.replace(' ', 'T') + 'Z')
+    .toLocaleDateString(en ? 'en-GB' : 'el-GR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Athens' });
+
+  const copyPost = async () => {
+    const text = `⚠️ ${title}\n\n${abstract}\n\n${en ? 'Source' : 'Πηγή'}: ${a.source_agency}\n${url}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
+
+  return (
+    <section className="extras" aria-label={en ? 'More information' : 'Περισσότερες πληροφορίες'}>
+      <div className="extra-box">
+        <h2>{en ? 'Is it the product you have?' : 'Είναι το δικό σου προϊόν;'}</h2>
+        <ul>
+          <li>{en ? 'Compare the name and pack size.' : 'Σύγκρινε την ονομασία και το μέγεθος της συσκευασίας.'}</li>
+          <li>{en ? 'Compare the batch (LOT) number and the expiry date.' : 'Σύγκρινε τον αριθμό παρτίδας (LOT) και την ημερομηνία λήξης.'}</li>
+          <li>{en ? 'If it matches, do not use it. Return it to the shop or contact the company.' : 'Αν ταιριάζει, μην το χρησιμοποιήσεις. Επέστρεψέ το στο κατάστημα ή επικοινώνησε με την εταιρεία.'}</li>
+          {a.category_el === 'Φάρμακα & Ιατροτεχνολογικά' && (
+            <li>{en ? 'Do not stop prescribed treatment on your own: ask your doctor or pharmacist.' : 'Μη διακόψεις μόνος σου συνταγογραφημένη αγωγή: ρώτα τον γιατρό ή τον φαρμακοποιό σου.'}</li>
+          )}
+        </ul>
+      </div>
+
+      <details className="extra-box">
+        <summary>{en ? 'What do the severity levels mean?' : 'Τι σημαίνουν οι βαθμοί σοβαρότητας;'}</summary>
+        <ul>
+          <li><b>5</b> {en ? 'Serious danger, for example a dangerous bacterium or toxin.' : 'Σοβαρός κίνδυνος, π.χ. επικίνδυνο βακτήριο ή τοξίνη.'}</li>
+          <li><b>4</b> {en ? 'Health risk stated by the authority.' : 'Κίνδυνος για την υγεία που αναφέρει η αρχή.'}</li>
+          <li><b>3</b> {en ? 'Quality defect or caution, no stated health risk.' : 'Ελάττωμα ποιότητας ή προσοχή, χωρίς δηλωμένο κίνδυνο υγείας.'}</li>
+          <li><b>2</b> {en ? 'Labelling, packaging or administrative reason.' : 'Λόγος επισήμανσης, συσκευασίας ή διοικητικός.'}</li>
+          <li><b>1</b> {en ? 'Precautionary.' : 'Προληπτική ενέργεια.'}</li>
+        </ul>
+        <p>{en ? 'The rating is an estimate based on the wording of the official notice.' : 'Η βαθμολογία είναι εκτίμηση βάσει του κειμένου της επίσημης ανακοίνωσης.'} <a href="/sources#levels">{en ? 'More' : 'Περισσότερα'}</a></p>
+      </details>
+
+      <p className="extra-note">
+        {en
+          ? 'This text is an automatic simplification of the official notice. The wording of the official source prevails.'
+          : 'Το κείμενο είναι αυτόματη απλοποίηση της επίσημης ανακοίνωσης. Ισχύει το κείμενο της επίσημης πηγής.'}
+        {' '}{en ? 'Recorded on asfales.gr' : 'Καταγράφηκε στο asfales.gr'}: {recorded}.
+      </p>
+
+      <div className="actions no-print">
+        <button type="button" className="btn btn-ghost" onClick={() => window.print()}>{en ? 'Print' : 'Εκτύπωση'}</button>
+        <button type="button" className="btn btn-ghost" onClick={copyPost}>
+          {copied ? (en ? 'Copied' : 'Αντιγράφηκε') : en ? 'Copy post text' : 'Αντιγραφή κειμένου για ανάρτηση'}
+        </button>
+        <a className="btn btn-ghost" href={`mailto:contact@asfales.gr?subject=${encodeURIComponent(`${en ? 'Correction' : 'Διόρθωση'}: ${a.id}`)}`}>
+          {en ? 'Report an error' : 'Αναφορά λάθους'}
+        </a>
+      </div>
+    </section>
+  );
+}

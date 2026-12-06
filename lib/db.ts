@@ -159,3 +159,38 @@ export async function getStats(): Promise<Stats> {
   ]);
   return { total: t?.n ?? 0, last30: l?.n ?? 0, byMonth: m.results, byCategory: c.results, bySource: s.results };
 }
+
+/** True when someone marked the alert as checked against the official source (table alert_review, filled by hand). */
+export async function isReviewed(id: string): Promise<boolean> {
+  try {
+    const row = await db().prepare('SELECT ok FROM alert_review WHERE id = ?').bind(id).first<{ ok: number }>();
+    return row?.ok === 1;
+  } catch {
+    return false;
+  }
+}
+
+/** Alerts that list this barcode (EAN/UPC). Barcodes are collected from alert texts, mainly EU Safety Gate. */
+export async function getAlertsByBarcode(code: string): Promise<Alert[]> {
+  const digits = code.replace(/\D/g, '');
+  if (digits.length < 8 || digits.length > 14) return [];
+  const variants = [...new Set([digits, digits.replace(/^0+/, ''), digits.padStart(13, '0'), digits.padStart(14, '0')])].slice(0, 4);
+  try {
+    const { results } = await db()
+      .prepare(`SELECT DISTINCT a.* FROM alerts a JOIN alert_barcodes b ON b.alert_id = a.id WHERE b.barcode IN (${variants.map(() => '?').join(',')}) ORDER BY a.published_at DESC LIMIT 10`)
+      .bind(...variants)
+      .all<Alert>();
+    return results;
+  } catch {
+    return [];
+  }
+}
+
+/** Serious alerts (severity 4-5) of the last 30 days, all tabs together. */
+export async function getHighAlerts(limit = 40): Promise<Alert[]> {
+  const { results } = await db()
+    .prepare("SELECT * FROM alerts WHERE severity >= 4 AND published_at >= date('now', '-30 days') ORDER BY published_at DESC, severity DESC, id DESC LIMIT ?")
+    .bind(limit)
+    .all<Alert>();
+  return results;
+}

@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: { default: 'asfales.gr | Ανακλήσεις προϊόντων & ποιότητα νερού', template: '%s | asfales.gr' },
   description: 'Επίσημες ανακλήσεις τροφίμων και προϊόντων και ειδοποιήσεις για την ποιότητα του νερού, στα ελληνικά, χωρίς διαφημιστική φασαρία.',
   applicationName: 'asfales.gr',
+  alternates: { types: { 'application/rss+xml': '/feed.xml' } },
   appleWebApp: { capable: true, title: 'asfales.gr', statusBarStyle: 'default' },
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
@@ -21,7 +22,14 @@ export const viewport: Viewport = { themeColor: '#0F2942', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="el">
+    <html lang="el" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}",
+          }}
+        />
+      </head>
       <body>
         <LangProvider>
           <SiteHeader />

@@ -71,9 +71,23 @@ def d1(sql, params=None):
     return data["result"][0].get("results", [])
 
 
-def insert(row):
+def insert(row, extra_text=""):
     d1(f"INSERT OR IGNORE INTO alerts ({','.join(COLS)}) VALUES ({','.join('?' * len(COLS))})",
        [row[c] for c in COLS])
+    save_barcodes(row["id"], f"{row.get('product_ref') or ''} {extra_text}")
+
+
+def save_barcodes(alert_id, text):
+    """Store EAN/UPC-like numbers (12-14 digits) found in the text so /check can match a scanned product."""
+    try:
+        codes = {c for c in re.findall(r"(?<!\d)\d{12,14}(?!\d)", str(text))}
+        if not codes:
+            return
+        d1("CREATE TABLE IF NOT EXISTS alert_barcodes (barcode TEXT, alert_id TEXT, PRIMARY KEY (barcode, alert_id))")
+        for c in list(codes)[:10]:
+            d1("INSERT OR IGNORE INTO alert_barcodes (barcode, alert_id) VALUES (?, ?)", [c, alert_id])
+    except Exception:
+        pass
 
 
 _dead = set()  # models given up on for the rest of this run

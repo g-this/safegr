@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { useLang } from './LangProvider';
 import FallbackProductCard from './FallbackProductCard';
+import AlertExtras from './AlertExtras';
 import ShareButtons from './ShareButtons';
 import { NATIONWIDE, severityMeta } from '@/lib/i18n';
 import { findNomos } from '@/lib/nomoi';
@@ -80,6 +81,8 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
         {!full && <Link href={`/alert/${a.id}`} className="btn">{t('details')}</Link>}
         <ShareButtons id={a.id} title={title} compact={!full} />
       </div>
+
+      {full && <AlertExtras alert={a} />}
 
       <footer className="source">
         <p><b>{t('source')}:</b> {a.source_agency}</p>

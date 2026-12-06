@@ -8,13 +8,6 @@ import type { Key } from '@/lib/i18n';
 interface State { tab: Tab; nomos: string; cat: string; sub: string; q: string }
 type Props = State & { subs: Named[] };
 
-const TABS: { id: Tab; label: Key }[] = [
-  { id: 'product', label: 'tabProducts' },
-  { id: 'import', label: 'tabImports' },
-  { id: 'health', label: 'tabHealth' },
-  { id: 'water', label: 'tabWater' },
-];
-
 export default function Filters({ subs, ...state }: Props) {
   const router = useRouter();
   const { lang, t } = useLang();
@@ -36,18 +29,9 @@ export default function Filters({ subs, ...state }: Props) {
 
   return (
     <section className="filters">
-      <div className="tabs" role="tablist">
-        {TABS.map(({ id, label }) => (
-          <button key={id} type="button" role="tab" aria-selected={state.tab === id}
-            onClick={() => { setText(''); go({ tab: id, cat: '', sub: '', q: '' }); }}>
-            {t(label)}
-          </button>
-        ))}
-      </div>
-
       {state.tab === 'import' || state.tab === 'health' ? (
         <p className="hint">{t(state.tab === 'health' ? 'healthNote' : 'importsNote')}</p>
-      ) : (
+      ) : state.tab === 'product' ? null : (
         <>
           <label className="field">
             <span>{t('nomos')}</span>
@@ -56,7 +40,7 @@ export default function Filters({ subs, ...state }: Props) {
               {nomoi.map((n) => <option key={n.el} value={n.el}>{n[lang]}</option>)}
             </select>
           </label>
-          {state.nomos && <p className="hint">{t(state.tab === 'product' ? 'nationwideNote' : 'waterNote')}</p>}
+          {state.nomos && <p className="hint">{t('waterNote')}</p>}
         </>
       )}
 
@@ -70,12 +54,14 @@ export default function Filters({ subs, ...state }: Props) {
         <div className="pills" role="group" aria-label={t('categories')}>
           <button type="button" aria-pressed={!state.cat} onClick={() => go({ cat: '', sub: '' })}>{t('all')}</button>
           {cats.map((c) => (
-            <button key={c.el} type="button" aria-pressed={state.cat === c.el} onClick={() => go({ cat: c.el, sub: '' })}>
-              <span aria-hidden="true">{c.icon} </span>{c[lang]}
+            <button key={c.el} type="button" className="icon-pill" aria-label={c[lang]} title={c[lang]} aria-pressed={state.cat === c.el} onClick={() => go({ cat: c.el, sub: '' })}>
+              <span aria-hidden="true">{c.icon}</span>
             </button>
           ))}
         </div>
       )}
+
+      {state.cat && <p className="hint">{cats.find((c) => c.el === state.cat)?.[lang]}</p>}
 
       {subs.length > 0 && (
         <div className="pills pills-sub" role="group" aria-label={t('subcategories')}>

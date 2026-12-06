@@ -76,3 +76,6 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
         run: python worker/post_facebook.py
+      - name: Check collector health (emails you on failure)
+        if: ${{ !cancelled() }}
+        run: python worker/check_health.py
