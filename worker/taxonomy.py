@@ -100,8 +100,22 @@ PRODUCT_TAXONOMY = {
         "Οικιακά Σκεύη": "Kitchenware",
         "Ηλεκτρικές Συσκευές": "Electronics",
     }),
+    "Φάρμακα & Ιατροτεχνολογικά": ("Medicines & Medical Devices", {
+        "Φάρμακα ανθρώπινης χρήσης": "Human Medicines",
+        "Κτηνιατρικά Φάρμακα": "Veterinary Medicines",
+        "Ιατροτεχνολογικά": "Medical Devices",
+    }),
     # No subcategories in the spec: the subcategory repeats the category.
     "Καλλυντικά & Συμπληρώματα": ("Cosmetics & Supplements", {
         "Καλλυντικά & Συμπληρώματα": "Cosmetics & Supplements",
     }),
+}
+
+
+# Water notices. Names must match TAXONOMY in lib/nomoi.ts.
+WATER_CATEGORY = ("Ποιότητα Νερού", "Water Quality")
+WATER_SUBS = {
+    "microbiological": ("Μικροβιολογικό Νερού", "Microbiological"),
+    "chemical": ("Χημικό / Νιτρικά", "Chemical / Nitrates"),
+    "advisory": ("Προληπτική Διακοπή / Μη Πόσιμο", "Boil-Water / Non-Potable Advisory"),
 }

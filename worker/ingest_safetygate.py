@@ -22,7 +22,8 @@ from taxonomy import NATIONWIDE, PRODUCT_TAXONOMY
 
 BASE = "https://ec.europa.eu/safety-gate-alerts/api/download/weeklyReport"
 LIST_URL = f"{BASE}/list/xml/en"
-DETAIL_URL = BASE + "/detail/xml/{}?language=en"
+# the detail endpoint answers 400 without the `search` parameter (format seen in the public portal's own links)
+DETAIL_URL = BASE + "/detail/xml/{0}?language=en&search=WEB_REPORT%7C:%7C{0},"
 PUBLIC_URL = "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/{}"
 
 CAT = "Καταναλωτικά Προϊόντα"
@@ -134,7 +135,9 @@ def main():
     todo = []
     for rep in ids:
         rr = requests.get(DETAIL_URL.format(rep), headers=UA, timeout=60)
-        rr.raise_for_status()
+        if not rr.ok:
+            log(f"report {rep}: HTTP {rr.status_code}. First 300 chars: {rr.text[:300]}")
+            continue
         try:
             root = ET.fromstring(rr.content)
         except ET.ParseError:
@@ -150,8 +153,8 @@ def main():
             key = alert_key(obj)
             if f"sg-{key}" not in known:
                 todo.append((key, obj))
-    if not todo and not ids:
-        sys.exit(1)
+    if not todo:
+        log("No alert records could be read from any report (see messages above).")
     log(f"{len(todo)} new Safety Gate alerts (processing up to {max_new})")
 
     done = failed = 0
