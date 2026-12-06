@@ -78,6 +78,23 @@ def page_text(html):
     return re.sub(r"\s+", " ", main.get_text(" ", strip=True))
 
 
+MONTHS = ["ιαν", "φεβ", "μαρ", "απρ", "μαι", "ιουν", "ιουλ", "αυγ", "σεπ", "οκτ", "νοε", "δεκ"]
+DATE_WORDS = re.compile(r"(\d{1,2})\s+(" + "|".join(MONTHS) + r")\w*\.?\s+(20\d\d)")
+DATE_NUM = re.compile(r"\b(\d{1,2})[/.](\d{1,2})[/.](20\d\d)\b")
+
+
+def find_date(text):
+    """First date written in the page text (e.g. «15 Ιουλίου 2026» or 15/07/2026) as YYYY-MM-DD, or ''."""
+    t = txt(text)
+    m = DATE_WORDS.search(t)
+    if m:
+        return f"{m.group(3)}-{MONTHS.index(m.group(2)) + 1:02d}-{int(m.group(1)):02d}"
+    m = DATE_NUM.search(t)
+    if m:
+        return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}"
+    return ""
+
+
 def candidates(src):
     try:
         html = fetch(src["url"])
@@ -122,15 +139,22 @@ def main():
         try:
             text = page_text(fetch(url))[:5000]
             ai = gemini_json(PROMPT, SCHEMA, f"LINK TEXT: {label}\nPAGE TEXT:\n{text}")
-            date = ai["date"] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", ai["date"] or "") else ""
-            if not ai["is_product_recall"] or (date and (date < since or date > today)):
+            date = ai["date"] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", ai["date"] or "") else find_date(text)
+            if date and date > today:
+                date = ""
+            if not date:
+                # never guess "today" for a recall: an old notice would look new
+                log(f"skip (no publication date found): {rid} {label[:60]}")
+                d1("INSERT OR IGNORE INTO ingest_skips (id) VALUES (?)", [rid])
+                continue
+            if not ai["is_product_recall"] or date < since:
                 d1("INSERT OR IGNORE INTO ingest_skips (id) VALUES (?)", [rid])
                 log(f"skip: {rid} {label[:60]}")
                 continue
             now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             insert({
                 "id": rid, "reference_code": rid, "source_agency": "ΕΟΦ", "source_url": url,
-                "published_at": f"{date}T00:00:00Z" if date else now,
+                "published_at": f"{date}T00:00:00Z",
                 "domain_type": "product", "category_el": CAT, "category_en": CAT_EN,
                 "subcategory_el": sub, "subcategory_en": SUBS[sub], "nomos_el": NATIONWIDE,
                 "origin_country_el": None, "is_import_watchlist": 0,

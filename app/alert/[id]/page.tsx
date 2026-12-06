@@ -7,6 +7,7 @@ import T from '@/components/T';
 import { pickAd } from '@/lib/ads';
 import { getAlertById } from '@/lib/db';
 import { SITE_URL } from '@/lib/i18n';
+import { HEALTH_CATEGORY } from '@/lib/nomoi';
 import { safeUrl } from '@/lib/safe';
 
 export const dynamic = 'force-dynamic';
@@ -46,7 +47,7 @@ export default async function AlertPage({ params }: Params) {
   const a = await getAlertById(id);
   if (!a) notFound();
 
-  const tab = a.domain_type === 'water' ? 'water' : a.is_import_watchlist ? 'import' : 'product';
+  const tab = a.domain_type === 'water' ? 'water' : a.category_el === HEALTH_CATEGORY ? 'health' : a.is_import_watchlist ? 'import' : 'product';
 
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',

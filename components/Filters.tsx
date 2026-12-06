@@ -2,7 +2,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLang } from './LangProvider';
-import { NOMOI, TAXONOMY, type Named, type Tab } from '@/lib/nomoi';
+import { HEALTH_CATEGORY, NOMOI, TAXONOMY, type Named, type Tab } from '@/lib/nomoi';
 import type { Key } from '@/lib/i18n';
 
 interface State { tab: Tab; nomos: string; cat: string; sub: string; q: string }
@@ -11,6 +11,7 @@ type Props = State & { subs: Named[] };
 const TABS: { id: Tab; label: Key }[] = [
   { id: 'product', label: 'tabProducts' },
   { id: 'import', label: 'tabImports' },
+  { id: 'health', label: 'tabHealth' },
   { id: 'water', label: 'tabWater' },
 ];
 
@@ -20,7 +21,7 @@ export default function Filters({ subs, ...state }: Props) {
   const [text, setText] = useState(state.q);
 
   const nomoi = useMemo(() => [...NOMOI].sort((a, b) => a[lang].localeCompare(b[lang], lang)), [lang]);
-  const cats = TAXONOMY.filter((c) => c.domain === (state.tab === 'water' ? 'water' : 'product'));
+  const cats = TAXONOMY.filter((c) => c.domain === (state.tab === 'water' ? 'water' : 'product') && (state.tab === 'health' ? c.el === HEALTH_CATEGORY : c.el !== HEALTH_CATEGORY));
 
   const go = (patch: Partial<State>) => {
     const next = { ...state, ...patch };
@@ -44,8 +45,8 @@ export default function Filters({ subs, ...state }: Props) {
         ))}
       </div>
 
-      {state.tab === 'import' ? (
-        <p className="hint">{t('importsNote')}</p>
+      {state.tab === 'import' || state.tab === 'health' ? (
+        <p className="hint">{t(state.tab === 'health' ? 'healthNote' : 'importsNote')}</p>
       ) : (
         <>
           <label className="field">

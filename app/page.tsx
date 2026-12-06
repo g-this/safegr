@@ -18,9 +18,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const sp = await searchParams;
   const one = (k: string) => { const v = sp[k]; return (Array.isArray(v) ? v[0] : v) ?? ''; };
 
-  const tab: Tab = one('tab') === 'water' ? 'water' : one('tab') === 'import' ? 'import' : 'product';
+  const tab: Tab = ['water', 'import', 'health'].includes(one('tab')) ? (one('tab') as Tab) : 'product';
   const domain = tab === 'water' ? 'water' : 'product';
-  const nomos = tab !== 'import' && NOMOI.some((n) => n.el === one('nomos')) ? one('nomos') : '';
+  const nomos = tab !== 'import' && tab !== 'health' && NOMOI.some((n) => n.el === one('nomos')) ? one('nomos') : '';
   const cat = TAXONOMY.some((c) => c.domain === domain && c.el === one('cat')) ? one('cat') : '';
   const sub = one('sub').slice(0, 80);
   const q = one('q').trim().slice(0, 80);
@@ -29,7 +29,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const unfiltered = !nomos && !cat && !sub && !q && limit === PAGE;
   const [{ alerts, hasMore }, subs, urgent, lastUpdate] = await Promise.all([
     getAlerts({ tab, nomos, category: cat, subcategory: sub, q, limit }),
-    tab === 'water' || cat ? getSubcategories(tab, cat || undefined) : Promise.resolve([]),
+    tab === 'water' || tab === 'health' || cat ? getSubcategories(tab, cat || undefined) : Promise.resolve([]),
     unfiltered ? getUrgent(tab) : Promise.resolve([]),
     getLastUpdate(),
   ]);

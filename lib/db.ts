@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { NATIONWIDE } from './i18n';
-import type { Tab } from './nomoi';
+import { HEALTH_CATEGORY, type Tab } from './nomoi';
 
 export interface Alert {
   id: string;
@@ -43,13 +43,14 @@ const db = () => getCloudflareContext().env.DB;
 /** WHERE fragments for a tab: products = Greek recalls, import = EU/international alerts, water = water advisories. */
 function tabWhere(tab: Tab): { where: string[]; args: (string | number)[] } {
   if (tab === 'water') return { where: ["domain_type = 'water'", "published_at >= date('now', '-30 days')"], args: [] };
-  return { where: ["domain_type = 'product'", 'is_import_watchlist = ?'], args: [tab === 'import' ? 1 : 0] };
+  if (tab === 'health') return { where: ["domain_type = 'product'", 'category_el = ?'], args: [HEALTH_CATEGORY] };
+  return { where: ["domain_type = 'product'", 'is_import_watchlist = ?', 'category_el != ?'], args: [tab === 'import' ? 1 : 0, HEALTH_CATEGORY] };
 }
 
 export async function getAlerts(f: AlertFilters): Promise<{ alerts: Alert[]; hasMore: boolean }> {
   const { where, args } = tabWhere(f.tab);
 
-  if (f.nomos && f.tab !== 'import') {
+  if (f.nomos && f.tab !== 'import' && f.tab !== 'health') {
     if (f.tab === 'product') {
       where.push('(nomos_el = ? OR nomos_el = ?)'); // regional + nationwide
       args.push(f.nomos, NATIONWIDE);
