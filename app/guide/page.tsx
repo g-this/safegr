@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import CheckClient from '@/components/CheckClient';
 
 export const metadata: Metadata = {
   title: 'Τι κάνω αν αγόρασα προϊόν που ανακαλείται',
@@ -29,7 +30,11 @@ export default function GuidePage() {
       <h2>5. Αν έπαθες κάτι</h2>
       <p>Αν έχεις συμπτώματα μετά από χρήση ή κατανάλωση, ζήτησε ιατρική βοήθεια. Σε επείγουσα ανάγκη κάλεσε το 112.</p>
 
-      <h2>6. Επίσημες πηγές</h2>
+      <h2 id="scanner">6. Έλεγξε ένα προϊόν με τον γραμμωτό κώδικα</h2>
+      <p>Σάρωσε ή πληκτρολόγησε τον κωδικό (EAN) της συσκευασίας. Καλύπτονται κυρίως προϊόντα του EU Safety Gate, γιατί οι περισσότερες ανακλήσεις τροφίμων δεν δημοσιεύουν κωδικό. Αν δεν βρεθεί κάτι, δεν σημαίνει ότι το προϊόν είναι ασφαλές. Η λίστα σου μένει μόνο στη συσκευή σου.</p>
+      <CheckClient />
+
+      <h2>7. Επίσημες πηγές</h2>
       <ul>
         <li><a href="https://www.efet.gr" rel="noopener noreferrer" target="_blank">ΕΦΕΤ – Ενιαίος Φορέας Ελέγχου Τροφίμων</a></li>
         <li><a href="https://www.eof.gr" rel="noopener noreferrer" target="_blank">ΕΟΦ – Εθνικός Οργανισμός Φαρμάκων</a></li>

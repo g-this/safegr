@@ -1,5 +1,5 @@
 'use client';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useLang } from './LangProvider';
@@ -11,7 +11,6 @@ const Globe = () => (<svg {...svg}><circle cx="12" cy="12" r="9" /><path d="M3 1
 const Moon = () => (<svg {...svg}><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z" /></svg>);
 const Sun = () => (<svg {...svg}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" /></svg>);
 const Scan = () => (<svg {...svg} width={22} height={22}><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M12 8v8M16 8v8" /></svg>);
-const More = () => (<svg {...svg} width={22} height={22}><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></svg>);
 
 const NAV: { id: string; href: string; icon: string; label: Key }[] = [
   { id: 'high', href: '/high', icon: '🚨', label: 'tabHigh' },
@@ -25,16 +24,8 @@ const BOTTOM: { href: string; icon: string; el: string; en: string }[] = [
   { href: '/allergens', icon: '🥜', el: 'Αλλεργίες', en: 'Allergies' },
   { href: '/weekly', icon: '📅', el: 'Εβδομάδα', en: 'Weekly' },
   { href: '/guide', icon: '📖', el: 'Οδηγός', en: 'Guide' },
-  { href: '/sources', icon: 'ℹ️', el: 'Πηγές & βαθμοί', en: 'Sources & levels' },
+  { href: '/sources', icon: 'ℹ️', el: 'Πληροφορίες', en: 'Info' },
 ];
-
-const MORE: { href: string; el: string; en: string }[] = [
-  { href: '/stats', el: 'Στατιστικά', en: 'Statistics' },
-  { href: '/status', el: 'Κατάσταση συλλογής', en: 'Collection status' },
-  { href: '/privacy-terms', el: 'Απόρρητο & Όροι', en: 'Privacy & Terms' },
-];
-
-const SIZES = ['md', 'lg', 'xl'] as const;
 
 function OfflineBar() {
   const { lang } = useLang();
@@ -82,31 +73,6 @@ function BottomNav() {
   const { lang } = useLang();
   const en = lang === 'en';
   const path = usePathname();
-  const [open, setOpen] = useState(false);
-  const [size, setSize] = useState<(typeof SIZES)[number]>('md');
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const sz = document.documentElement.dataset.text;
-    if (sz === 'lg' || sz === 'xl') setSize(sz);
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-    const onClick = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('mousedown', onClick);
-    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('mousedown', onClick); };
-  }, [open]);
-
-  const changeSize = (delta: number) => {
-    const next = SIZES[Math.min(SIZES.length - 1, Math.max(0, SIZES.indexOf(size) + delta))];
-    setSize(next);
-    document.documentElement.dataset.text = next;
-    try { localStorage.setItem('textsize', next); } catch {}
-  };
-
   return (
     <nav className="bottom-nav" aria-label={en ? 'More' : 'Περισσότερα'}>
       <div className="bottom-row">
@@ -116,24 +82,6 @@ function BottomNav() {
             <span>{en ? b.en : b.el}</span>
           </Link>
         ))}
-        <div className="menu-wrap" ref={ref}>
-          <button type="button" className="bottom-more" aria-expanded={open} aria-controls="more-menu" onClick={() => setOpen(!open)}>
-            <More />
-            <span>{en ? 'More' : 'Άλλα'}</span>
-          </button>
-          {open && (
-            <div id="more-menu" className="menu-panel menu-up">
-              <div className="menu-size" role="group" aria-label={en ? 'Text size' : 'Μέγεθος κειμένου'}>
-                <span>{en ? 'Text size' : 'Μέγεθος κειμένου'}</span>
-                <button type="button" onClick={() => changeSize(-1)} disabled={size === 'md'} aria-label={en ? 'Smaller text' : 'Μικρότερο κείμενο'}>A−</button>
-                <button type="button" onClick={() => changeSize(1)} disabled={size === 'xl'} aria-label={en ? 'Larger text' : 'Μεγαλύτερο κείμενο'}>A+</button>
-              </div>
-              {MORE.map((m) => (
-                <Link key={m.href} href={m.href} onClick={() => setOpen(false)}>{en ? m.en : m.el}</Link>
-              ))}
-            </div>
-          )}
-        </div>
       </div>
     </nav>
   );

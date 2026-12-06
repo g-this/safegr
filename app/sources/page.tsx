@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { severityMeta } from '@/lib/i18n';
 
 export const metadata: Metadata = {
-  title: 'Πηγές δεδομένων και βαθμοί σοβαρότητας',
+  title: 'Πληροφορίες: πηγές, βαθμοί σοβαρότητας, όροι',
   description: 'Από πού παίρνουμε τα στοιχεία, πώς φτιάχνονται οι ειδοποιήσεις και τι σημαίνει κάθε βαθμός σοβαρότητας.',
   alternates: { canonical: '/sources' },
 };
@@ -38,7 +38,7 @@ export default function SourcesPage() {
   return (
     <main className="wrap prose">
       <p><Link href="/" className="back">←</Link></p>
-      <h1>Πηγές και βαθμοί σοβαρότητας / Sources and severity</h1>
+      <h1>Πληροφορίες / Info</h1>
 
       <h2 id="levels">Τι σημαίνουν οι βαθμοί</h2>
       <ul className="level-list">
@@ -79,6 +79,14 @@ export default function SourcesPage() {
         <li>Το asfales.gr δεν καλύπτει όλες τις ανακλήσεις. Είναι ενημερωτικό και δεν αντικαθιστά τον φορέα που τις εκδίδει.</li>
       </ul>
       <p>Βρήκες λάθος; Γράψε μας στο <a href="mailto:contact@asfales.gr">contact@asfales.gr</a>.</p>
+
+      <h2>Περισσότερα</h2>
+      <ul>
+        <li><Link href="/stats">Στατιστικά</Link>: πόσες ειδοποιήσεις έχουμε καταγράψει ανά μήνα, κατηγορία και πηγή.</li>
+        <li><Link href="/status">Κατάσταση συλλογής</Link>: πότε έτρεξε τελευταία φορά ο έλεγχος κάθε πηγής.</li>
+        <li><Link href="/privacy-terms">Απόρρητο &amp; Όροι</Link>.</li>
+        <li><a href="/feed.xml">RSS</a> και <a href="/api/alerts">δωρεάν API (JSON)</a> για ιστοσελίδες που θέλουν να εμφανίζουν τις ειδοποιήσεις.</li>
+      </ul>
     </main>
   );
 }

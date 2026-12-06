@@ -5,7 +5,7 @@ export const ALLERGENS: Allergen[] = [
   { id: 'gluten', el: 'Γλουτένη', en: 'Gluten', icon: '🌾', stems: ['γλουτεν', 'σιταρ', 'σιτηρ', 'κριθαρ', 'βρωμ', 'σικαλ', 'αλευρ', 'ζυμαρικ', 'μακαρον', 'ψωμ', 'μπισκοτ', 'gluten', 'wheat', 'barley', 'oats?(?![a-z])', 'rye(?![a-z])', 'flour', 'pasta', 'bread', 'biscuit'] },
   { id: 'crustaceans', el: 'Καρκινοειδή', en: 'Crustaceans', icon: '🦐', stems: ['καραβιδ', 'γαριδ', 'αστακ', 'καβουρ', 'crustacean', 'shrimp', 'prawn', 'lobster', 'crab'] },
   { id: 'eggs', el: 'Αυγά', en: 'Eggs', icon: '🥚', stems: ['αυγ(?!ουστ)', 'egg'] },
-  { id: 'fish', el: 'Ψάρι', en: 'Fish', icon: '🐟', stems: ['ψαρ', 'τονο', 'σολομ', 'γαυρ', 'σαρδελ', 'μπακαλιαρ', 'fish', 'tuna', 'salmon', 'anchov', 'sardine', 'cod(?![a-z])'] },
+  { id: 'fish', el: 'Ψάρι', en: 'Fish', icon: '🐟', stems: ['ψαρ', 'τονο', 'σολομ', 'γαυρ', 'σαρδελ', 'μπακαλιαρ', 'fish', 'tuna', 'salmon(?!el)', 'anchov', 'sardine', 'cod(?![a-z])', 'swordfish', 'catfish', 'monkfish', 'trout', 'herring', 'mackerel', 'haddock', 'hake', 'pollock', 'tilapia', 'pangasius', 'sea ?bass', 'sea ?bream', 'ξιφια', 'τσιπουρ', 'λαβρακ', 'μπαρμπουν', 'γοπα', 'κολιο', 'σκουμπρ', 'πεστροφ', 'τιλαπια', 'πανγκασιους'] },
   { id: 'peanuts', el: 'Αράπικα φιστίκια', en: 'Peanuts', icon: '🥜', stems: ['αραπικ', 'φυστικ', 'φιστικ', 'peanut'] },
   { id: 'soy', el: 'Σόγια', en: 'Soy', icon: '🫘', stems: ['σογι', 'soy'] },
   { id: 'milk', el: 'Γάλα / λακτόζη', en: 'Milk / lactose', icon: '🥛', stems: ['γαλα(?![\\p{L}])', 'γαλακτ', 'γιαουρτ', 'τυρι', 'τυρο', 'τυρακ', 'βουτυρ', 'λακτοζ', 'milk', 'dairy', 'cheese', 'yogurt', 'yoghurt', 'butter', 'cream', 'lactose', 'whey'] },
