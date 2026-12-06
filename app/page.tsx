@@ -66,6 +66,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         </section>
       )}
 
+      {tab === 'water' && !cat && !sub && !q && !nomos && (
+        <aside className="beach-card">
+          <h2><T k="beachTitle" /></h2>
+          <p><T k="beachText" /></p>
+          <a className="btn" href="https://bathingwaterprofiles.gr" target="_blank" rel="noopener noreferrer"><T k="beachLink" /></a>
+        </aside>
+      )}
+
       {alerts.length === 0 ? (
         <p className="empty"><T k={tab === 'water' && !nomos && !cat && !sub && !q ? 'waterEmpty' : 'empty'} /></p>
       ) : (

@@ -25,7 +25,8 @@ CAT_EN, SUBS = PRODUCT_TAXONOMY[CAT]
 SOURCES = [
     {"url": "https://www.eof.gr/category/ktiniatrika/anakliseis-ktiniatrika/", "sub": "Κτηνιατρικά Φάρμακα"},
     {"url": "https://www.eof.gr/category/iatrotexnologika/anakliseis-iatrotexnologikon-iatrotexnologika/", "sub": "Ιατροτεχνολογικά"},
-    {"url": "https://www.eof.gr/category/farmaka/anakoinoseis-farmaka/", "sub": "Φάρμακα ανθρώπινης χρήσης"},
+    {"url": "https://www.eof.gr/category/farmaka/anakliseis-farmakon-anthropinis-xrisis-farmaka/", "sub": "Φάρμακα ανθρώπινης χρήσης"},
+    {"url": "https://www.eof.gr/category/farmaka/anakliseis-farmakon-anthropinis-xrisis-farmaka/page/2/", "sub": "Φάρμακα ανθρώπινης χρήσης"},
 ]
 
 RECALL = re.compile(r"ανακλησ|ανακαλει", re.I)

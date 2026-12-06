@@ -234,3 +234,7 @@ html[data-splash="seen"] .splash { display: none; }
 @media (prefers-reduced-motion: reduce) { .splash { animation: splash-out .01s linear 1.5s forwards !important; } }
 @media print { .bottom-nav, .splash { display: none !important; } body { padding-bottom: 0; } }
 @media print { .nav-bar { display: none !important; } }
+
+.beach-card{border:1px solid var(--border,#d6dde5);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card,#fff)}
+.beach-card h2{font-size:1rem;margin:0 0 4px}
+.beach-card p{margin:0 0 8px;color:var(--muted);font-size:.9rem}
