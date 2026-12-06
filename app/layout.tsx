@@ -26,11 +26,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: "try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var z=localStorage.getItem('textsize');if(z==='lg'||z==='xl')document.documentElement.dataset.text=z}catch(e){}",
+            __html: "try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;if(sessionStorage.getItem('splash'))document.documentElement.dataset.splash='seen';else sessionStorage.setItem('splash','1');var z=localStorage.getItem('textsize');if(z==='lg'||z==='xl')document.documentElement.dataset.text=z}catch(e){}",
           }}
         />
       </head>
       <body>
+        <div className="splash" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon.svg" alt="" width={128} height={128} />
+          <p className="splash-name">asfales<span>.gr</span></p>
+          <p className="splash-tag">Ανακλήσεις προϊόντων &amp; ποιότητα νερού</p>
+        </div>
         <a className="skip-link" href="#main-content">Μετάβαση στο περιεχόμενο / Skip to content</a>
         <LangProvider>
           <SiteHeader />

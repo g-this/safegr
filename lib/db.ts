@@ -186,11 +186,11 @@ export async function getAlertsByBarcode(code: string): Promise<Alert[]> {
   }
 }
 
-/** Serious alerts (severity 4-5) of the last 30 days, all tabs together. */
-export async function getHighAlerts(limit = 40): Promise<Alert[]> {
+/** Serious alerts (severity 4-5) of the last 30 days: Greek ones (imports=false) or European/import ones (imports=true). */
+export async function getHighAlerts(imports: boolean, limit = 40): Promise<Alert[]> {
   const { results } = await db()
-    .prepare("SELECT * FROM alerts WHERE severity >= 4 AND published_at >= date('now', '-30 days') ORDER BY published_at DESC, severity DESC, id DESC LIMIT ?")
-    .bind(limit)
+    .prepare("SELECT * FROM alerts WHERE severity >= 4 AND is_import_watchlist = ? AND published_at >= date('now', '-30 days') ORDER BY published_at DESC, severity DESC, id DESC LIMIT ?")
+    .bind(imports ? 1 : 0, limit)
     .all<Alert>();
   return results;
 }

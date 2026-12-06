@@ -55,8 +55,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       <InstallBanner />
       <Filters tab={tab} nomos={nomos} cat={cat} sub={sub} q={q} subs={subs} />
 
-      <p className="extra-note"><Link href="/allergens">🥜 Προφίλ αλλεργιών / Allergy profile</Link></p>
-
       {urgent.length > 0 && (
         <section className="urgent" aria-label="urgent">
           <h2><T k="urgentTitle" /></h2>

@@ -144,7 +144,7 @@ main.wrap { padding-top: 16px; padding-bottom: 40px; min-height: 60vh; }
 .icon-btn:hover { background: rgba(127, 127, 127, .15); }
 .icon-lbl { font-size: .7rem; font-weight: 800; }
 .nav-bar { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); box-shadow: 0 2px 6px rgba(15, 41, 66, .06); }
-.nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding-top: 4px; padding-bottom: 4px; }
+.nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) 54px; gap: 2px; padding: 4px 6px; max-width: 760px; margin: 0 auto; }
 .nav a { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 4px 2px; border-radius: 8px; color: var(--navy); text-decoration: none; font-size: .7rem; font-weight: 700; line-height: 1.2; min-width: 0; }
 .nav a span:first-child { font-size: 1.15rem; line-height: 1.2; }
 .nav a span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -213,3 +213,35 @@ html[data-text="xl"] { font-size: 20px; }
 .plain-list { padding-left: 18px; display: grid; gap: 6px; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
 @media print { .menu-wrap, .offline-bar, .skip-link { display: none !important; } }
+
+/* brand block, scan item, bottom nav, splash */
+.brand-link { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); min-width: 0; }
+.brand-link img { display: block; flex: none; width: 48px; height: 48px; border-radius: 12px; }
+.brand-text { display: grid; line-height: 1.1; min-width: 0; }
+.brand-name { font-size: 1.45rem; font-weight: 800; letter-spacing: -.02em; }
+.brand-name span { color: var(--teal-bright); }
+.brand-tag { font-size: .68rem; font-weight: 600; color: var(--muted); line-height: 1.25; }
+.nav a.nav-scan span:last-child { font-size: .66rem; }
+.nav a.nav-scan svg { margin: 2px 0 1px; }
+.section-title { font-size: 1.1rem; margin: 18px 0 8px; }
+.europe-box { margin-top: 20px; }
+.europe-box > ul { margin-top: 10px; }
+body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -2px 8px rgba(15, 41, 66, .08); padding-bottom: env(safe-area-inset-bottom); }
+[data-theme="dark"] .bottom-nav { box-shadow: 0 -2px 8px rgba(0, 0, 0, .4); }
+.bottom-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 760px; margin: 0 auto; padding: 2px 4px; }
+.bottom-row > a, .bottom-more { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 52px; padding: 4px 2px; border: 0; border-radius: 8px; background: transparent; color: var(--navy); font-size: .64rem; font-weight: 700; line-height: 1.15; text-align: center; text-decoration: none; cursor: pointer; width: 100%; }
+.bottom-row > a span:first-child { font-size: 1.2rem; line-height: 1.2; }
+.bottom-row > a[aria-current="page"] { background: var(--navy); color: var(--bg); }
+.menu-up { top: auto; bottom: calc(100% + 8px); }
+.menu-wrap { position: relative; }
+.splash { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #0F2942; color: #fff; animation: splash-out .45s ease 1.2s forwards; }
+.splash img { width: 128px; height: 128px; border-radius: 28px; box-shadow: 0 8px 30px rgba(0, 0, 0, .35); }
+.splash-name { margin: 10px 0 0; font-size: 2.2rem; font-weight: 800; letter-spacing: -.02em; }
+.splash-name span { color: #2DD4BF; }
+.splash-tag { margin: 0; font-size: .95rem; color: #CBD5E1; text-align: center; padding: 0 24px; }
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+html[data-splash="seen"] .splash { display: none; }
+@media (prefers-reduced-motion: reduce) { .splash { display: none; } }
+@media print { .bottom-nav, .splash { display: none !important; } body { padding-bottom: 0; } }
+@media print { .nav-bar { display: none !important; } }
