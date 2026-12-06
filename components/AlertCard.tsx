@@ -1,11 +1,12 @@
 'use client';
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { useLang } from './LangProvider';
 import FallbackProductCard from './FallbackProductCard';
 import AlertExtras from './AlertExtras';
 import ShareButtons from './ShareButtons';
 import { NATIONWIDE, severityMeta } from '@/lib/i18n';
+import { ALLERGENS, FOOD_CATEGORIES, loadAllergens, matchAllergens } from '@/lib/allergens';
 import { findNomos } from '@/lib/nomoi';
 import { safeUrl } from '@/lib/safe';
 import type { Alert } from '@/lib/db';
@@ -19,6 +20,11 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
   const sub = (en ? a.subcategory_en : a.subcategory_el) || a.subcategory_el;
   const nomos = a.nomos_el === NATIONWIDE ? t('nationwide') : en ? findNomos(a.nomos_el)?.en ?? a.nomos_el : a.nomos_el;
   const sev = severityMeta(a.severity);
+  const [mine, setMine] = useState<string[]>([]);
+  useEffect(() => { setMine(loadAllergens()); }, []);
+  const hit = FOOD_CATEGORIES.includes(a.category_el) && mine.length
+    ? matchAllergens([a.title_el, a.title_en, a.abstract_el, a.abstract_en, a.product_ref, a.brand_name].join(' '), mine)
+    : [];
   const date = new Date(a.published_at).toLocaleDateString(en ? 'en-GB' : 'el-GR', {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Athens',
   });
@@ -39,6 +45,9 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
         </span>
         {a.is_import_watchlist ? <span className="tag tag-import">{t('importWatch')}</span> : null}
         {withdrawn ? <span className="tag tag-withdrawn">{t('withdrawn')}</span> : null}
+        {hit.length > 0 && (
+          <span className="tag tag-allergen">⚠ {en ? 'Your allergens' : 'Τα αλλεργιογόνα σου'}: {hit.map((id) => ALLERGENS.find((x) => x.id === id)?.[en ? 'en' : 'el']).join(', ')}</span>
+        )}
       </div>
 
       <p className="crumb">

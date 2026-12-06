@@ -26,14 +26,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: "try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}",
+            __html: "try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var z=localStorage.getItem('textsize');if(z==='lg'||z==='xl')document.documentElement.dataset.text=z}catch(e){}",
           }}
         />
       </head>
       <body>
+        <a className="skip-link" href="#main-content">Μετάβαση στο περιεχόμενο / Skip to content</a>
         <LangProvider>
           <SiteHeader />
-          {children}
+          <div id="main-content" tabIndex={-1}>{children}</div>
           <SiteFooter />
         </LangProvider>
       </body>

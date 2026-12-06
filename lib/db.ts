@@ -194,3 +194,12 @@ export async function getHighAlerts(limit = 40): Promise<Alert[]> {
     .all<Alert>();
   return results;
 }
+
+/** Everything published in the last 7 days, most serious first (water follows its own 30-day rule elsewhere). */
+export async function getWeekly(limit = 150): Promise<Alert[]> {
+  const { results } = await db()
+    .prepare("SELECT * FROM alerts WHERE published_at >= date('now', '-7 days') ORDER BY severity DESC, published_at DESC, id DESC LIMIT ?")
+    .bind(limit)
+    .all<Alert>();
+  return results;
+}

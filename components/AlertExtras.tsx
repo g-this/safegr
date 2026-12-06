@@ -15,6 +15,13 @@ export default function AlertExtras({ alert: a }: { alert: Alert }) {
   const recorded = new Date(a.created_at.includes('T') ? a.created_at : a.created_at.replace(' ', 'T') + 'Z')
     .toLocaleDateString(en ? 'en-GB' : 'el-GR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Athens' });
 
+  const [lot, setLot] = useState('');
+  const norm = (v: string) => v.toUpperCase().replace(/[^\p{L}\d]/gu, '');
+  const typed = norm(lot);
+  const haystack = [a.title_el, a.title_en, a.abstract_el, a.abstract_en, a.product_ref, a.brand_name].join(' ');
+  const tokens = haystack.split(/[\s,;:()«»"]+/).map(norm).filter(Boolean);
+  const lotHit = typed.length >= 3 && tokens.some((t) => t === typed || (typed.length >= 5 && t.includes(typed)));
+
   const copyPost = async () => {
     const text = `⚠️ ${title}\n\n${abstract}\n\n${en ? 'Source' : 'Πηγή'}: ${a.source_agency}\n${url}`;
     try {
@@ -36,6 +43,18 @@ export default function AlertExtras({ alert: a }: { alert: Alert }) {
             <li>{en ? 'Do not stop prescribed treatment on your own: ask your doctor or pharmacist.' : 'Μη διακόψεις μόνος σου συνταγογραφημένη αγωγή: ρώτα τον γιατρό ή τον φαρμακοποιό σου.'}</li>
           )}
         </ul>
+      </div>
+
+      <div className="extra-box">
+        <label htmlFor="lot"><b>{en ? 'Check your batch number' : 'Έλεγξε τον αριθμό παρτίδας σου'}</b></label>
+        <input id="lot" className="lot-input" value={lot} onChange={(e) => setLot(e.target.value)} placeholder={en ? 'LOT / batch from the pack' : 'LOT / παρτίδα από τη συσκευασία'} autoComplete="off" maxLength={40} />
+        {typed.length >= 3 && (
+          <p role="status" className={lotHit ? 'lot-yes' : 'extra-note'}>
+            {lotHit
+              ? (en ? '⚠ This number appears in the notice. Do not use the product.' : '⚠ Ο αριθμός εμφανίζεται στην ειδοποίηση. Μη χρησιμοποιήσεις το προϊόν.')
+              : (en ? 'Not found in our summary. This is not a guarantee: compare with the official notice, which may list more batches.' : 'Δεν βρέθηκε στην περίληψή μας. Δεν είναι εγγύηση: σύγκρινε με την επίσημη ανακοίνωση, που μπορεί να έχει περισσότερες παρτίδες.')}
+          </p>
+        )}
       </div>
 
       <details className="extra-box">

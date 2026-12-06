@@ -51,8 +51,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
 
   return (
     <main className="wrap">
+      <h1 className="sr-only">asfales.gr: ανακλήσεις προϊόντων και ποιότητα νερού</h1>
       <InstallBanner />
       <Filters tab={tab} nomos={nomos} cat={cat} sub={sub} q={q} subs={subs} />
+
+      <p className="extra-note"><Link href="/allergens">🥜 Προφίλ αλλεργιών / Allergy profile</Link></p>
 
       {urgent.length > 0 && (
         <section className="urgent" aria-label="urgent">
