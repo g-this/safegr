@@ -106,6 +106,7 @@ export const TAXONOMY: Category[] = [
       { el: 'Διαρροές δεδομένων', en: 'Data breaches' },
       { el: 'Απάτες & Phishing', en: 'Scams & Phishing' },
       { el: 'Ευπάθειες & Ενημερώσεις', en: 'Vulnerabilities & Updates' },
+      { el: 'Διακοπές υπηρεσιών', en: 'Service outages' },
     ],
   },
   {

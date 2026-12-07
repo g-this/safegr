@@ -14,7 +14,9 @@ const SOURCES: { name: string; what: string; url: string }[] = [
   { name: 'ΕΟΦ – Εθνικός Οργανισμός Φαρμάκων', what: 'Ανακλήσεις φαρμάκων, κτηνιατρικών φαρμάκων και ιατροτεχνολογικών προϊόντων.', url: 'https://www.eof.gr' },
   { name: 'Have I Been Pwned', what: 'Επαληθευμένες διαρροές δεδομένων από μεγάλες υπηρεσίες σε όλο τον κόσμο.', url: 'https://haveibeenpwned.com' },
   { name: 'CISA – Known Exploited Vulnerabilities', what: 'Ευπάθειες γνωστών προϊόντων (Windows, Android, Apple κ.ά.) που ήδη εκμεταλλεύονται επιτιθέμενοι.', url: 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog' },
-  { name: 'secnews.gr και Δίωξη Ηλεκτρονικού Εγκλήματος', what: 'Ελληνικά περιστατικά κυβερνοασφάλειας και απάτες: παίρνουμε τον τίτλο και την περίληψη και δείχνουμε τον σύνδεσμο προς την πηγή.', url: 'https://cyberalert.gr' },
+  { name: 'Εθνική Αρχή Κυβερνοασφάλειας, Υπουργείο Ψηφιακής Διακυβέρνησης, Δίωξη Ηλεκτρονικού Εγκλήματος', what: 'Επίσημες ανακοινώσεις για επιθέσεις και απάτες (π.χ. ψεύτικες σελίδες που μιμούνται το gov.gr).', url: 'https://cyber.gov.gr' },
+  { name: 'secnews.gr και Google News', what: 'Ελληνικά και διεθνή δημοσιεύματα για επιθέσεις και διακοπές γνωστών εφαρμογών: παίρνουμε τον τίτλο και την περίληψη και δείχνουμε τον σύνδεσμο προς την πηγή.', url: 'https://www.secnews.gr' },
+  { name: 'Σελίδες κατάστασης (Cloudflare, Discord, Zoom, Reddit)', what: 'Επίσημες ανακοινώσεις των ίδιων των υπηρεσιών για μεγάλες διακοπές.', url: 'https://www.cloudflarestatus.com' },
   { name: 'EU Safety Gate', what: 'Επικίνδυνα μη διατροφικά προϊόντα στην Ευρώπη: παιχνίδια, συσκευές, καλλυντικά, οχήματα.', url: 'https://ec.europa.eu/safety-gate-alerts/screen/search' },
 ];
 

@@ -11,6 +11,7 @@ export default function AlertExtras({ alert: a }: { alert: Alert }) {
   const en = lang === 'en';
   const [copied, setCopied] = useState(false);
   const cyber = a.category_el === CYBER_CATEGORY;
+  const outage = cyber && a.subcategory_el === 'Διακοπές υπηρεσιών';
   const url = `${SITE_URL}/alert/${a.id}`;
   const title = (en ? a.title_en : a.title_el) || a.title_el;
   const abstract = (en ? a.abstract_en : a.abstract_el) || a.abstract_el;
@@ -35,7 +36,18 @@ export default function AlertExtras({ alert: a }: { alert: Alert }) {
 
   return (
     <section className="extras" aria-label={en ? 'More information' : 'Περισσότερες πληροφορίες'}>
-      {cyber && (
+      {outage && (
+        <div className="extra-box">
+          <h2>{en ? 'An outage is not a hack' : 'Διακοπή δεν σημαίνει hack'}</h2>
+          <ul>
+            <li>{en ? 'When an app is down, the cause is usually a technical fault on the company side. Not being able to send messages does not mean your account was taken over.' : 'Όταν μια εφαρμογή «πέφτει», συνήθως φταίει τεχνική βλάβη στην πλευρά της εταιρείας. Αν δεν στέλνονται μηνύματα, δεν σημαίνει ότι ο λογαριασμός σου παραβιάστηκε.'}</li>
+            <li>{en ? 'You do not need to change your password unless the notice says data was leaked. Wait and try again later; restarting the app or phone rarely helps.' : 'Δεν χρειάζεται να αλλάξεις κωδικό, εκτός αν η ειδοποίηση αναφέρει διαρροή δεδομένων. Περίμενε και ξαναπροσπάθησε αργότερα· η επανεκκίνηση της εφαρμογής ή του κινητού σπάνια βοηθά.'}</li>
+            <li>{en ? 'Beware of messages during an outage saying your account is blocked, or offering a "fix" link or app. Those are scams.' : 'Πρόσεχε μηνύματα την ώρα μιας διακοπής που λένε ότι ο λογαριασμός σου μπλοκαρίστηκε ή σου στέλνουν σύνδεσμο ή εφαρμογή «επιδιόρθωσης». Είναι απάτες.'}</li>
+          </ul>
+        </div>
+      )}
+
+      {cyber && !outage && (
         <div className="extra-box">
           <h2>{en ? 'What to do now' : 'Τι να κάνεις τώρα'}</h2>
           <ul>

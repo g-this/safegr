@@ -132,4 +132,5 @@ CYBER_SUBS = {
     "Διαρροές δεδομένων": "Data breaches",
     "Απάτες & Phishing": "Scams & Phishing",
     "Ευπάθειες & Ενημερώσεις": "Vulnerabilities & Updates",
+    "Διακοπές υπηρεσιών": "Service outages",
 }

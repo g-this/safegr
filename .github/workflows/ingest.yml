@@ -25,7 +25,7 @@ on:
         default: "10"
       cyber_max_new:
         description: "Max new cyber incidents to process in this run"
-        default: "8"
+        default: "12"
       cyber_since_days:
         description: "Cyber: ignore incidents older than this many days"
         default: "90"
@@ -79,7 +79,7 @@ jobs:
       - name: Cyber incidents (breaches, scams, vulnerabilities)
         if: ${{ !cancelled() }}
         env:
-          CYBER_MAX_NEW: ${{ inputs.cyber_max_new || '8' }}
+          CYBER_MAX_NEW: ${{ inputs.cyber_max_new || '12' }}
           CYBER_SINCE_DAYS: ${{ inputs.cyber_since_days || '90' }}
         run: python worker/ingest_cyber.py
       - name: Post serious alerts to Facebook

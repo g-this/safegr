@@ -3,7 +3,7 @@
 Reads each ΕΟΦ category listing, follows links whose title says «ανάκληση» (product/batch recalls only,
 not licence revocations), reads the notice and lets Gemini turn it into a plain-language alert.
 The listing URLs were found via search but not opened from a browser: a broken page is logged and skipped.
-Env: GEMINI_API_KEY, CF_ACCOUNT_ID, CF_API_TOKEN, D1_DATABASE_ID. Optional: EOF_MAX_NEW (8), EOF_SINCE_DAYS (120)
+Env: GEMINI_API_KEY, CF_ACCOUNT_ID, CF_API_TOKEN, D1_DATABASE_ID. Optional: EOF_MAX_NEW (12), EOF_SINCE_DAYS (120)
 """
 import hashlib
 import os
@@ -135,7 +135,7 @@ def candidates(src):
 
 
 def main():
-    max_new = int(os.getenv("EOF_MAX_NEW") or "8")
+    max_new = int(os.getenv("EOF_MAX_NEW") or "12")
     since = (datetime.now(timezone.utc) - timedelta(days=int(os.getenv("EOF_SINCE_DAYS") or "120"))).strftime("%Y-%m-%d")
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
@@ -143,16 +143,33 @@ def main():
     known = {r["id"] for r in d1("SELECT id FROM alerts WHERE source_agency = 'ΕΟΦ'")}
     known |= {r["id"] for r in d1("SELECT id FROM ingest_skips WHERE id LIKE 'eof-%'")}
 
-    todo = []
+    queues, seen_urls = [], set()
     for src in SOURCES:
         found = candidates(src)
-        new = [(u, l, s, d) for u, l, s, d in found if "eof-" + hashlib.sha1(u.encode()).hexdigest()[:16] not in known]
+        new = [(u, l, s, d) for u, l, s, d in found
+               if "eof-" + hashlib.sha1(u.encode()).hexdigest()[:16] not in known and u not in seen_urls]
+        seen_urls.update(u for u, _, _, _ in new)
         log(f"ΕΟΦ {src['sub']}: {len(found)} recall links, {len(new)} new")
-        todo += new
+        queues.append(new)
+
+    # Round-robin over the listings: with a fixed budget per run, the first listing must not use it all up
+    todo = []
+    while any(queues):
+        for q in queues:
+            if q:
+                todo.append(q.pop(0))
 
     done = failed = 0
-    for url, label, sub, ldate in todo[:max_new]:
+    budget = max_new
+    for url, label, sub, ldate in todo:
+        if budget <= 0:
+            break
         rid = "eof-" + hashlib.sha1(url.encode()).hexdigest()[:16]
+        if ldate and ldate < since:  # too old, known from the listing: no need to spend a Gemini call
+            d1("INSERT OR IGNORE INTO ingest_skips (id) VALUES (?)", [rid])
+            log(f"skip (older than {since}): {rid} {label[:60]}")
+            continue
+        budget -= 1
         try:
             text = page_text(fetch(url))[:5000]
             ai = gemini_json(PROMPT, SCHEMA, f"LINK TEXT: {label}\nPAGE TEXT:\n{text}")
