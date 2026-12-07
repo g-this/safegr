@@ -12,7 +12,6 @@ const Moon = () => (<svg {...svg}><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10
 const Sun = () => (<svg {...svg}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" /></svg>);
 
 const NAV: { id: string; href: string; icon: string; label: Key }[] = [
-  { id: 'high', href: '/high', icon: '🚨', label: 'tabHigh' },
   { id: 'product', href: '/', icon: '🛒', label: 'tabProducts' },
   { id: 'health', href: '/?tab=health', icon: '💊', label: 'tabHealth' },
   { id: 'water', href: '/?tab=water', icon: '💧', label: 'tabWater' },
@@ -48,7 +47,7 @@ function TopNav() {
   const { t } = useLang();
   const path = usePathname();
   const tab = useSearchParams()?.get('tab') ?? 'product';
-  const active = path === '/high' ? 'high' : path === '/' ? (tab === 'import' ? 'product' : tab) : '';
+  const active = path === '/' ? (tab === 'import' ? 'product' : tab) : '';
   return (
     <nav className="nav-bar" aria-label="Main">
       <div className="nav">
