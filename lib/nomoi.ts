@@ -125,3 +125,6 @@ export const iconFor = (categoryEl: string, domain: string) =>
 export type Tab = "product" | "import" | "water" | "health" | "cyber";
 export const HEALTH_CATEGORY = 'Φάρμακα & Ιατροτεχνολογικά';
 export const CYBER_CATEGORY = 'Κυβερνοασφάλεια';
+
+/** Sub-category of the water tab backed by the beaches table instead of alerts. */
+export const BEACH_SUB = { el: 'Παραλίες', en: 'Beaches' };

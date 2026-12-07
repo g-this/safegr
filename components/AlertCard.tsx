@@ -5,6 +5,7 @@ import { useLang } from './LangProvider';
 import FallbackProductCard from './FallbackProductCard';
 import AlertExtras from './AlertExtras';
 import ShareButtons from './ShareButtons';
+import WhatToDo from './WhatToDo';
 import { NATIONWIDE, severityMeta } from '@/lib/i18n';
 import { ALLERGENS, FOOD_CATEGORIES, loadAllergens, matchAllergens } from '@/lib/allergens';
 import { findNomos } from '@/lib/nomoi';
@@ -88,6 +89,7 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
 
       <div className="actions">
         {!full && <Link href={`/alert/${a.id}`} className="btn">{t('details')}</Link>}
+        {a.domain_type !== 'water' || a.subcategory_el !== 'Παραλίες' ? <WhatToDo alert={a} /> : null}
         <ShareButtons id={a.id} title={title} compact={!full} />
       </div>
 

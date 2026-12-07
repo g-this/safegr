@@ -48,4 +48,5 @@ export function loadAllergens(): string[] {
   }
 }
 
-export const FOOD_CATEGORIES = ['Τρόφιμα', 'Ποτά'];
+/** Food, drinks, and medicines (excipients such as lactose or gluten are sometimes named in notices). */
+export const FOOD_CATEGORIES = ['Τρόφιμα', 'Ποτά', 'Φάρμακα & Ιατροτεχνολογικά', 'Καλλυντικά & Συμπληρώματα'];

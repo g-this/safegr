@@ -210,3 +210,31 @@ export async function getHighCyber(limit = 20): Promise<Alert[]> {
   return results;
 }
 
+
+
+export interface Beach {
+  code: string; name: string; municipality: string; nomos_el: string;
+  lat: number | null; lng: number | null; eval_id: string | null;
+  annual_json: string | null; samples_json: string | null; last_date: string | null; fetched_at: string | null;
+}
+
+const normQ = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ').replace(/\s+/g, ' ').trim();
+
+/** Beaches from the official portal (table written by worker/ingest_beaches.py). Empty until the first run. */
+export async function getBeaches(f: { nomos?: string; q?: string; limit?: number }): Promise<{ beaches: Beach[]; hasMore: boolean; total: number }> {
+  try {
+    const where: string[] = []; const args: (string | number)[] = [];
+    if (f.nomos) { where.push('nomos_el = ?'); args.push(f.nomos); }
+    const q = normQ(f.q ?? '');
+    if (q) { where.push('(name_norm LIKE ? OR muni_norm LIKE ?)'); args.push(`%${q}%`, `%${q}%`); }
+    const w = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const limit = f.limit ?? 20;
+    const [{ results }, cnt] = await Promise.all([
+      db().prepare(`SELECT code, name, municipality, nomos_el, lat, lng, eval_id, annual_json, samples_json, last_date, fetched_at FROM beaches ${w} ORDER BY name_norm LIMIT ?`).bind(...args, limit + 1).all<Beach>(),
+      db().prepare(`SELECT COUNT(*) AS n FROM beaches ${w}`).bind(...args).first<{ n: number }>(),
+    ]);
+    return { beaches: results.slice(0, limit), hasMore: results.length > limit, total: cnt?.n ?? 0 };
+  } catch {
+    return { beaches: [], hasMore: false, total: 0 };
+  }
+}

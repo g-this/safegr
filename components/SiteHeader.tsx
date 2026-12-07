@@ -86,7 +86,7 @@ export default function SiteHeader() {
             </span>
           </Link>
           <div className="header-tools">
-            <Link href="/guide" className="icon-btn" aria-label={en ? 'Guide and information' : 'Οδηγός και πληροφορίες'} title={en ? 'Guide' : 'Οδηγός'}>
+            <Link href="/guide" className="icon-btn" aria-label={en ? 'Guide and information' : 'Οδηγός και πληροφορίες'} title={en ? 'Guide and info' : 'Οδηγός και πληροφορίες'}>
               <Book /><span className="icon-lbl">{en ? 'Guide' : 'Οδηγός'}</span>
             </Link>
             <button type="button" className="icon-btn" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}>

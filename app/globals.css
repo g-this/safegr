@@ -240,3 +240,15 @@ html[data-splash="seen"] .splash { display: none; }
 .allergy-only input { width: 18px; height: 18px; }
 html[data-allergy-only="1"] article.card:not([data-allergen]) { display: none; }
 html[data-allergy-only="1"] li:has(> article.card:not([data-allergen])) { display: none; }
+
+.btn-todo { background: var(--teal); border-color: var(--teal); }
+.todo-panel { flex-basis: 100%; margin-top: 4px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.todo-panel h3 { margin: 2px 0 8px; font-size: 1.02rem; }
+.todo-panel ol { margin: 0 0 8px; padding-left: 20px; }
+.todo-panel li { margin: 5px 0; }
+
+.beach-table { overflow-x: auto; margin: 8px 0; }
+.beach-table table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.beach-table th, .beach-table td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; white-space: nowrap; }
+.beach-table th { background: var(--bg); }
+.beach-years { color: var(--muted); font-size: .9rem; }

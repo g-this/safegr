@@ -1,0 +1,47 @@
+name: beaches
+
+# Official beach water data (bathingwaterprofiles.gr). Small batches, oldest first: 1,700+ beaches are refreshed over
+# roughly two weeks, which matches the monthly sampling. Separate from the 4-hourly ingest so it never delays it.
+on:
+  schedule:
+    - cron: "40 3 * * *"
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: "Beaches to refresh in this run"
+        default: "120"
+      debug:
+        description: "1 = log the structure of the pages (use if the data looks wrong)"
+        default: "0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beaches
+  cancel-in-progress: false
+
+jobs:
+  beaches:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+      RELAY_TOKEN: ${{ secrets.RELAY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: worker/requirements.txt
+      - run: pip install -r worker/requirements.txt
+      - name: Beaches
+        env:
+          BEACH_BATCH: ${{ inputs.batch || '120' }}
+          BEACH_DEBUG: ${{ inputs.debug || '0' }}
+        run: python worker/ingest_beaches.py

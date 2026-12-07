@@ -3,12 +3,13 @@ import Link from 'next/link';
 import AdSlot from '@/components/AdSlot';
 import AlertCard from '@/components/AlertCard';
 import AllergyBar from '@/components/AllergyBar';
+import BeachCard from '@/components/BeachCard';
 import Filters from '@/components/Filters';
 import InstallBanner from '@/components/InstallBanner';
 import T from '@/components/T';
 import { pickAd } from '@/lib/ads';
-import { getAlerts, getLastUpdate, getSubcategories, getUrgent } from '@/lib/db';
-import { NOMOI, TAXONOMY, type Tab } from '@/lib/nomoi';
+import { getAlerts, getBeaches, getLastUpdate, getSubcategories, getUrgent } from '@/lib/db';
+import { BEACH_SUB, NOMOI, TAXONOMY, type Tab } from '@/lib/nomoi';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,13 +30,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const q = one('q').trim().slice(0, 80);
   const limit = Math.min(Math.max(Number(one('limit')) || PAGE, PAGE), 100);
 
+  const beachMode = tab === 'water' && sub === BEACH_SUB.el;
   const unfiltered = !nomos && !cat && !sub && !q && limit === PAGE;
-  const [{ alerts, hasMore }, subs, urgent, lastUpdate] = await Promise.all([
-    getAlerts({ tab, scope, nomos, category: cat, subcategory: sub, q, limit }),
+  const [{ alerts, hasMore: moreAlerts }, subsRaw, urgent, lastUpdate, beachRes] = await Promise.all([
+    beachMode ? Promise.resolve({ alerts: [], hasMore: false }) : getAlerts({ tab, scope, nomos, category: cat, subcategory: sub, q, limit }),
     tab === 'water' || tab === 'health' || tab === 'cyber' || cat ? getSubcategories(tab, cat || undefined) : Promise.resolve([]),
     unfiltered ? getUrgent(tab, 3, scope) : Promise.resolve([]),
     getLastUpdate(),
+    beachMode ? getBeaches({ nomos, q, limit }) : Promise.resolve({ beaches: [], hasMore: false, total: 0 }),
   ]);
+  const subs = tab === 'water' ? [...subsRaw.filter((s) => s.el !== BEACH_SUB.el), BEACH_SUB] : subsRaw;
+  const hasMore = beachMode ? beachRes.hasMore : moreAlerts;
   // created_at is stored either as 'YYYY-MM-DD HH:MM:SS' (older rows) or 'YYYY-MM-DDTHH:MM:SSZ'
   const lastDate = lastUpdate ? new Date(lastUpdate.endsWith('Z') ? lastUpdate : lastUpdate.replace(' ', 'T') + 'Z') : null;
   const lastOk = lastDate !== null && !Number.isNaN(lastDate.getTime());
@@ -67,6 +72,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         </>
       )}
 
+      {tab === 'health' && <AllergyBar />}
+
       {tab === 'cyber' && (
         <div className="beach-card">
           <p><Link href="/guide#cyber"><T k="cyberGuide" /></Link></p>
@@ -89,11 +96,22 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         <aside className="beach-card">
           <h2><T k="beachTitle" /></h2>
           <p><T k="beachText" /></p>
-          <a className="btn" href="https://bathingwaterprofiles.gr" target="_blank" rel="noopener noreferrer"><T k="beachLink" /></a>
+          <Link className="btn" href="/?tab=water&sub=%CE%A0%CE%B1%CF%81%CE%B1%CE%BB%CE%AF%CE%B5%CF%82"><T k="beachSearch" /></Link>
         </aside>
       )}
 
-      {alerts.length === 0 ? (
+      {beachMode ? (
+        <>
+          <p className="hint"><T k="beachCount" />: {beachRes.total}. <a href="https://bathingwaterprofiles.gr" target="_blank" rel="noopener noreferrer"><T k="beachLink" /></a></p>
+          {beachRes.beaches.length === 0 ? (
+            <p className="empty"><T k="beachEmpty" /></p>
+          ) : (
+            <ul className="list">
+              {beachRes.beaches.map((b) => <li key={b.code}><BeachCard beach={b} /></li>)}
+            </ul>
+          )}
+        </>
+      ) : alerts.length === 0 ? (
         <p className="empty"><T k={tab === 'water' && !nomos && !cat && !sub && !q ? 'waterEmpty' : tab === 'cyber' ? 'cyberEmpty' : 'empty'} /></p>
       ) : (
         <ul className="list">

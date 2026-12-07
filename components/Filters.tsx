@@ -51,7 +51,7 @@ export default function Filters({ subs, ...state }: Props) {
       )}
 
       <form className="search" role="search" onSubmit={submit}>
-        <input type="search" aria-label={t('searchLabel')} placeholder={t('searchPlaceholder')}
+        <input type="search" aria-label={t('searchLabel')} placeholder={t(state.tab === 'water' && state.sub === 'Παραλίες' ? 'searchBeach' : 'searchPlaceholder')}
           value={text} onChange={(e) => setText(e.target.value)} maxLength={80} />
         <button type="submit" className="btn">{t('searchBtn')}</button>
       </form>

@@ -28,6 +28,7 @@ const WATER: { name: string; url: string }[] = [
   { name: 'ΔΕΥΑ Χανίων', url: 'https://www.deyach.gr/' },
   { name: 'ΔΕΥΑ Ιωαννίνων', url: 'https://www.deyai.gr/' },
   { name: 'ΔΕΥΑ Ναυπλίου', url: 'https://deyan.gr/' },
+  { name: 'Παραλίες: Εθνική πύλη bathingwaterprofiles.gr (υπουργείο)', url: 'https://bathingwaterprofiles.gr/' },
   { name: 'ΔΕΥΑ Ορεστιάδας', url: 'https://www.deyao.gr/' },
 ];
 
