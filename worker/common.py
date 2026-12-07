@@ -9,6 +9,26 @@ import requests
 
 UA = {"User-Agent": "asfales.gr ingest (+https://asfales.gr)"}
 
+
+def get_text(url, timeout=25):
+    """Page text. If the source refuses us directly (GitHub's servers are often blocked) and RELAY_TOKEN is set,
+    ask our own Cloudflare Worker to fetch it. The relay only serves the hosts in lib/relay-hosts.ts."""
+    try:
+        r = requests.get(url, headers=UA, timeout=timeout)
+        r.raise_for_status()
+        return r.text
+    except requests.RequestException as direct:
+        token = os.getenv("RELAY_TOKEN")
+        if not token:
+            raise
+        relay = os.getenv("RELAY_URL") or "https://asfales.gr/api/relay"
+        r = requests.get(relay, params={"url": url}, headers={"Authorization": f"Bearer {token}"}, timeout=timeout + 15)
+        if r.status_code in (401, 403, 503):
+            raise RuntimeError(f"relay refused ({r.status_code}: {r.text[:60]}) after direct failure: {direct}") from direct
+        r.raise_for_status()
+        log(f"fetched through the relay: {url}")
+        return r.text
+
 MODEL = os.getenv("GEMINI_MODEL") or "gemini-3.8-flash"
 # Tried in order when the main model is rate-limited, over quota or timing out.
 FALLBACKS = [m.strip() for m in (os.getenv("GEMINI_FALLBACK_MODELS") or "gemini-3.5-flash-lite,gemini-3.1-flash-lite").split(",") if m.strip()]

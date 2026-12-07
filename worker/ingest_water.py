@@ -18,7 +18,7 @@ from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
-from common import UA, QuotaExhausted, d1, gemini_json, insert, log
+from common import UA, QuotaExhausted, d1, gemini_json, get_text, insert, log
 from taxonomy import WATER_CATEGORY, WATER_SUBS
 from water_sources import SOURCES
 
@@ -69,9 +69,7 @@ def txt(s):
 
 
 def fetch(url):
-    r = requests.get(url, headers=UA, timeout=25)
-    r.raise_for_status()
-    return r.text
+    return get_text(url)
 
 
 def page_text(html):
