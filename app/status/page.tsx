@@ -11,6 +11,7 @@ const LABELS: Record<string, string> = {
   water: 'Νερό (ΔΕΥΑ / ΕΥΔΑΠ / ΕΥΑΘ)',
   eof: 'ΕΟΦ (φάρμακα & ιατροτεχνολογικά)',
   safetygate: 'EU Safety Gate (μη τρόφιμα)',
+  cyber: 'Κυβερνοασφάλεια (HIBP, CISA, ελληνικές πηγές)',
 };
 
 const toDate = (t: string | null) => (t ? new Date(t.includes('T') ? t : t.replace(' ', 'T') + 'Z') : null);

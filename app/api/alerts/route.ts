@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request) {
   const sp = new URL(req.url).searchParams;
   const tabParam = sp.get('tab') ?? 'product';
-  const tab: Tab = (['product', 'import', 'water', 'health'] as const).find((t) => t === tabParam) ?? 'product';
+  const tab: Tab = (['product', 'import', 'water', 'health', 'cyber'] as const).find((t) => t === tabParam) ?? 'product';
   const nomosParam = sp.get('nomos') ?? '';
   const nomos = NOMOI.some((n) => n.el === nomosParam) ? nomosParam : '';
   const limit = Math.min(Math.max(Number(sp.get('limit')) || 20, 1), 50);

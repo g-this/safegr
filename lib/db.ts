@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { NATIONWIDE } from './i18n';
-import { HEALTH_CATEGORY, type Tab } from './nomoi';
+import { CYBER_CATEGORY, HEALTH_CATEGORY, type Tab } from './nomoi';
 
 export interface Alert {
   id: string;
@@ -31,6 +31,7 @@ export interface Alert {
 
 export interface AlertFilters {
   tab: Tab;
+  scope?: 'gr' | 'eu' | '';
   nomos?: string;
   category?: string;
   subcategory?: string;
@@ -44,13 +45,17 @@ const db = () => getCloudflareContext().env.DB;
 function tabWhere(tab: Tab): { where: string[]; args: (string | number)[] } {
   if (tab === 'water') return { where: ["domain_type = 'water'", "published_at >= date('now', '-30 days')"], args: [] };
   if (tab === 'health') return { where: ["domain_type = 'product'", 'category_el = ?'], args: [HEALTH_CATEGORY] };
-  return { where: ["domain_type = 'product'", 'is_import_watchlist = ?', 'category_el != ?'], args: [tab === 'import' ? 1 : 0, HEALTH_CATEGORY] };
+  if (tab === 'cyber') return { where: ["domain_type = 'product'", 'category_el = ?'], args: [CYBER_CATEGORY] };
+  if (tab === 'import') return { where: ["domain_type = 'product'", 'is_import_watchlist = 1', 'category_el != ?', 'category_el != ?'], args: [HEALTH_CATEGORY, CYBER_CATEGORY] };
+  // products: Greek and European/imported recalls together; the scope filter narrows them
+  return { where: ["domain_type = 'product'", 'category_el != ?', 'category_el != ?'], args: [HEALTH_CATEGORY, CYBER_CATEGORY] };
 }
 
 export async function getAlerts(f: AlertFilters): Promise<{ alerts: Alert[]; hasMore: boolean }> {
   const { where, args } = tabWhere(f.tab);
 
-  if (f.nomos && f.tab !== 'import' && f.tab !== 'health') {
+  if (f.tab === 'product' && f.scope) where.push(`is_import_watchlist = ${f.scope === 'eu' ? 1 : 0}`);
+  if (f.nomos && f.tab !== 'import' && f.tab !== 'health' && f.tab !== 'cyber') {
     if (f.tab === 'product') {
       where.push('(nomos_el = ? OR nomos_el = ?)'); // regional + nationwide
       args.push(f.nomos, NATIONWIDE);
@@ -189,8 +194,17 @@ export async function getAlertsByBarcode(code: string): Promise<Alert[]> {
 /** Serious alerts (severity 4-5) of the last 30 days: Greek ones (imports=false) or European/import ones (imports=true). */
 export async function getHighAlerts(imports: boolean, limit = 40): Promise<Alert[]> {
   const { results } = await db()
-    .prepare("SELECT * FROM alerts WHERE severity >= 4 AND is_import_watchlist = ? AND published_at >= date('now', '-30 days') ORDER BY published_at DESC, severity DESC, id DESC LIMIT ?")
-    .bind(imports ? 1 : 0, limit)
+    .prepare("SELECT * FROM alerts WHERE severity >= 4 AND is_import_watchlist = ? AND category_el != ? AND published_at >= date('now', '-30 days') ORDER BY published_at DESC, severity DESC, id DESC LIMIT ?")
+    .bind(imports ? 1 : 0, CYBER_CATEGORY, limit)
+    .all<Alert>();
+  return results;
+}
+
+/** Serious cyber incidents (severity 4-5) of the last 90 days: breaches, scams and vulnerabilities people have to act on. */
+export async function getHighCyber(limit = 20): Promise<Alert[]> {
+  const { results } = await db()
+    .prepare("SELECT * FROM alerts WHERE severity >= 4 AND category_el = ? AND published_at >= date('now', '-90 days') ORDER BY published_at DESC, severity DESC, id DESC LIMIT ?")
+    .bind(CYBER_CATEGORY, limit)
     .all<Alert>();
   return results;
 }

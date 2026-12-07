@@ -12,6 +12,9 @@ const SOURCES: { name: string; what: string; url: string }[] = [
   { name: 'ΕΦΕΤ – Ενιαίος Φορέας Ελέγχου Τροφίμων', what: 'Ανακλήσεις τροφίμων και προϊόντων στην Ελλάδα.', url: 'https://www.efet.gr' },
   { name: 'EU RASFF – Ευρωπαϊκό σύστημα ταχείας ειδοποίησης για τρόφιμα', what: 'Ειδοποιήσεις για τρόφιμα και ζωοτροφές σε όλη την Ευρώπη (εισαγόμενα).', url: 'https://webgate.ec.europa.eu/rasff-window/screen/search' },
   { name: 'ΕΟΦ – Εθνικός Οργανισμός Φαρμάκων', what: 'Ανακλήσεις φαρμάκων, κτηνιατρικών φαρμάκων και ιατροτεχνολογικών προϊόντων.', url: 'https://www.eof.gr' },
+  { name: 'Have I Been Pwned', what: 'Επαληθευμένες διαρροές δεδομένων από μεγάλες υπηρεσίες σε όλο τον κόσμο.', url: 'https://haveibeenpwned.com' },
+  { name: 'CISA – Known Exploited Vulnerabilities', what: 'Ευπάθειες γνωστών προϊόντων (Windows, Android, Apple κ.ά.) που ήδη εκμεταλλεύονται επιτιθέμενοι.', url: 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog' },
+  { name: 'secnews.gr και Δίωξη Ηλεκτρονικού Εγκλήματος', what: 'Ελληνικά περιστατικά κυβερνοασφάλειας και απάτες: παίρνουμε τον τίτλο και την περίληψη και δείχνουμε τον σύνδεσμο προς την πηγή.', url: 'https://cyberalert.gr' },
   { name: 'EU Safety Gate', what: 'Επικίνδυνα μη διατροφικά προϊόντα στην Ευρώπη: παιχνίδια, συσκευές, καλλυντικά, οχήματα.', url: 'https://ec.europa.eu/safety-gate-alerts/screen/search' },
 ];
 

@@ -18,18 +18,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const sp = await searchParams;
   const one = (k: string) => { const v = sp[k]; return (Array.isArray(v) ? v[0] : v) ?? ''; };
 
-  const tab: Tab = ['water', 'import', 'health'].includes(one('tab')) ? (one('tab') as Tab) : 'product';
+  const tab: Tab = ['water', 'import', 'health', 'cyber'].includes(one('tab')) ? (one('tab') as Tab) : 'product';
   const domain = tab === 'water' ? 'water' : 'product';
   const nomos = tab === 'water' && NOMOI.some((n) => n.el === one('nomos')) ? one('nomos') : '';
   const cat = TAXONOMY.some((c) => c.domain === domain && c.el === one('cat')) ? one('cat') : '';
   const sub = one('sub').slice(0, 80);
+  const scope = tab === 'product' && ['gr', 'eu'].includes(one('scope')) ? (one('scope') as 'gr' | 'eu') : '';
   const q = one('q').trim().slice(0, 80);
   const limit = Math.min(Math.max(Number(one('limit')) || PAGE, PAGE), 100);
 
-  const unfiltered = !nomos && !cat && !sub && !q && limit === PAGE;
+  const unfiltered = !nomos && !cat && !sub && !q && !scope && limit === PAGE;
   const [{ alerts, hasMore }, subs, urgent, lastUpdate] = await Promise.all([
-    getAlerts({ tab, nomos, category: cat, subcategory: sub, q, limit }),
-    tab === 'water' || tab === 'health' || cat ? getSubcategories(tab, cat || undefined) : Promise.resolve([]),
+    getAlerts({ tab, scope, nomos, category: cat, subcategory: sub, q, limit }),
+    tab === 'water' || tab === 'health' || tab === 'cyber' || cat ? getSubcategories(tab, cat || undefined) : Promise.resolve([]),
     unfiltered ? getUrgent(tab) : Promise.resolve([]),
     getLastUpdate(),
   ]);
@@ -43,7 +44,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
 
   const more = new URLSearchParams();
   if (tab !== 'product') more.set('tab', tab);
-  Object.entries({ nomos, cat, sub, q }).forEach(([k, v]) => v && more.set(k, v));
+  Object.entries({ scope, nomos, cat, sub, q }).forEach(([k, v]) => v && more.set(k, v));
   more.set('limit', String(limit + PAGE));
 
   const inlineAd = pickAd('inline', tab, nomos);
@@ -53,7 +54,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
     <main className="wrap">
       <h1 className="sr-only">asfales.gr: ανακλήσεις προϊόντων και ποιότητα νερού</h1>
       <InstallBanner />
-      <Filters tab={tab} nomos={nomos} cat={cat} sub={sub} q={q} subs={subs} />
+      <Filters tab={tab} scope={scope} nomos={nomos} cat={cat} sub={sub} q={q} subs={subs} />
+
+      {tab === 'product' && (
+        <p className="scan-row">
+          <Link className="btn btn-ghost" href="/check"><span aria-hidden="true">▮▯▮▮ </span><T k="scanBtn" /></Link>
+        </p>
+      )}
+
+      {tab === 'cyber' && (
+        <div className="beach-card">
+          <p><Link href="/guide#cyber"><T k="cyberGuide" /></Link></p>
+          <p><a href="https://haveibeenpwned.com" target="_blank" rel="noopener noreferrer"><T k="cyberCheck" /></a></p>
+        </div>
+      )}
 
       {urgent.length > 0 && (
         <section className="urgent" aria-label="urgent">
@@ -75,7 +89,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       )}
 
       {alerts.length === 0 ? (
-        <p className="empty"><T k={tab === 'water' && !nomos && !cat && !sub && !q ? 'waterEmpty' : 'empty'} /></p>
+        <p className="empty"><T k={tab === 'water' && !nomos && !cat && !sub && !q ? 'waterEmpty' : tab === 'cyber' ? 'cyberEmpty' : 'empty'} /></p>
       ) : (
         <ul className="list">
           {alerts.map((a, i) => (

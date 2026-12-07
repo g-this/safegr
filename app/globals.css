@@ -238,3 +238,5 @@ html[data-splash="seen"] .splash { display: none; }
 .beach-card{border:1px solid var(--border,#d6dde5);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card,#fff)}
 .beach-card h2{font-size:1rem;margin:0 0 4px}
 .beach-card p{margin:0 0 8px;color:var(--muted);font-size:.9rem}
+.scan-row { margin: 8px 0; }
+.pills-scope { margin-bottom: 6px; }

@@ -123,3 +123,13 @@ WATER_SUBS = {
     "chemical": ("Χημικό / Νιτρικά", "Chemical / Nitrates"),
     "advisory": ("Προληπτική Διακοπή / Μη Πόσιμο", "Boil-Water / Non-Potable Advisory"),
 }
+
+
+# Cyber-security incidents. Mirrors the «Κυβερνοασφάλεια» entry in lib/nomoi.ts (kept apart from PRODUCT_TAXONOMY so
+# the recall collectors never pick it).
+CYBER_CATEGORY = ("Κυβερνοασφάλεια", "Cyber Security")
+CYBER_SUBS = {
+    "Διαρροές δεδομένων": "Data breaches",
+    "Απάτες & Phishing": "Scams & Phishing",
+    "Ευπάθειες & Ενημερώσεις": "Vulnerabilities & Updates",
+}

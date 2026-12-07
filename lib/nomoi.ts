@@ -101,6 +101,14 @@ export const TAXONOMY: Category[] = [
     ],
   },
   {
+    el: 'Κυβερνοασφάλεια', en: 'Cyber Security', domain: 'product', icon: '🔐',
+    subs: [
+      { el: 'Διαρροές δεδομένων', en: 'Data breaches' },
+      { el: 'Απάτες & Phishing', en: 'Scams & Phishing' },
+      { el: 'Ευπάθειες & Ενημερώσεις', en: 'Vulnerabilities & Updates' },
+    ],
+  },
+  {
     el: 'Ποιότητα Νερού', en: 'Water Quality', domain: 'water', icon: '💧',
     subs: [
       { el: 'Μικροβιολογικό Νερού', en: 'Microbiological' },
@@ -113,5 +121,6 @@ export const TAXONOMY: Category[] = [
 export const iconFor = (categoryEl: string, domain: string) =>
   TAXONOMY.find((c) => c.el === categoryEl)?.icon ?? (domain === 'water' ? '💧' : '📦');
 
-export type Tab = "product" | "import" | "water" | "health";
+export type Tab = "product" | "import" | "water" | "health" | "cyber";
 export const HEALTH_CATEGORY = 'Φάρμακα & Ιατροτεχνολογικά';
+export const CYBER_CATEGORY = 'Κυβερνοασφάλεια';

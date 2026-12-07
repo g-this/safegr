@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useLang } from './LangProvider';
 import { SITE_URL } from '@/lib/i18n';
+import { CYBER_CATEGORY } from '@/lib/nomoi';
 import type { Alert } from '@/lib/db';
 
 /** Extra blocks on the full alert page: what to check, severity legend, print, copy-ready post text, report an error. */
@@ -9,6 +10,7 @@ export default function AlertExtras({ alert: a }: { alert: Alert }) {
   const { lang } = useLang();
   const en = lang === 'en';
   const [copied, setCopied] = useState(false);
+  const cyber = a.category_el === CYBER_CATEGORY;
   const url = `${SITE_URL}/alert/${a.id}`;
   const title = (en ? a.title_en : a.title_el) || a.title_el;
   const abstract = (en ? a.abstract_en : a.abstract_el) || a.abstract_el;
@@ -33,6 +35,20 @@ export default function AlertExtras({ alert: a }: { alert: Alert }) {
 
   return (
     <section className="extras" aria-label={en ? 'More information' : 'Περισσότερες πληροφορίες'}>
+      {cyber && (
+        <div className="extra-box">
+          <h2>{en ? 'What to do now' : 'Τι να κάνεις τώρα'}</h2>
+          <ul>
+            <li>{en ? 'If you have an account with the service: change its password now, and every other account that uses the same password.' : 'Αν έχεις λογαριασμό στην υπηρεσία: άλλαξε τώρα τον κωδικό, και όλους τους άλλους λογαριασμούς που έχουν τον ίδιο κωδικό.'}</li>
+            <li>{en ? 'Turn on two-step verification (2FA), preferably with an authenticator app instead of SMS.' : 'Ενεργοποίησε επαλήθευση σε δύο βήματα (2FA), κατά προτίμηση με εφαρμογή authenticator και όχι με SMS.'}</li>
+            <li>{en ? 'Be careful with messages that mention the incident: attackers use it to send fake emails and SMS. Open the service only by typing its address yourself.' : 'Πρόσεχε μηνύματα που αναφέρουν το περιστατικό: οι επιτιθέμενοι το εκμεταλλεύονται για ψεύτικα email και SMS. Άνοιγε την υπηρεσία μόνο πληκτρολογώντας εσύ τη διεύθυνση.'}</li>
+            <li>{en ? 'Never give passwords or one-time codes to anyone who contacts you, even if they say they are from the service or the police.' : 'Μην δώσεις ποτέ κωδικούς ή μοναδικούς κωδικούς επιβεβαίωσης σε όποιον σε καλέσει, ακόμα κι αν λέει ότι είναι από την υπηρεσία ή την αστυνομία.'}</li>
+            <li><a href="/guide#cyber">{en ? 'Full step-by-step guide' : 'Αναλυτικός οδηγός βήμα προς βήμα'}</a></li>
+          </ul>
+        </div>
+      )}
+
+      {!cyber && (<>
       <div className="extra-box">
         <h2>{en ? 'Is it the product you have?' : 'Είναι το δικό σου προϊόν;'}</h2>
         <ul>
@@ -68,6 +84,7 @@ export default function AlertExtras({ alert: a }: { alert: Alert }) {
         </ul>
         <p>{en ? 'The rating is an estimate based on the wording of the official notice.' : 'Η βαθμολογία είναι εκτίμηση βάσει του κειμένου της επίσημης ανακοίνωσης.'} <a href="/sources#levels">{en ? 'More' : 'Περισσότερα'}</a></p>
       </details>
+      </>)}
 
       <p className="extra-note">
         {en

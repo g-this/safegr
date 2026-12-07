@@ -10,14 +10,13 @@ const svg = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke:
 const Globe = () => (<svg {...svg}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" /></svg>);
 const Moon = () => (<svg {...svg}><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z" /></svg>);
 const Sun = () => (<svg {...svg}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" /></svg>);
-const Scan = () => (<svg {...svg} width={22} height={22}><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M12 8v8M16 8v8" /></svg>);
 
 const NAV: { id: string; href: string; icon: string; label: Key }[] = [
   { id: 'high', href: '/high', icon: '🚨', label: 'tabHigh' },
   { id: 'product', href: '/', icon: '🛒', label: 'tabProducts' },
-  { id: 'import', href: '/?tab=import', icon: '🌍', label: 'tabImports' },
   { id: 'health', href: '/?tab=health', icon: '💊', label: 'tabHealth' },
   { id: 'water', href: '/?tab=water', icon: '💧', label: 'tabWater' },
+  { id: 'cyber', href: '/?tab=cyber', icon: '🔐', label: 'tabCyber' },
 ];
 
 const BOTTOM: { href: string; icon: string; el: string; en: string }[] = [
@@ -46,11 +45,10 @@ function OfflineBar() {
 }
 
 function TopNav() {
-  const { lang, t } = useLang();
-  const en = lang === 'en';
+  const { t } = useLang();
   const path = usePathname();
   const tab = useSearchParams()?.get('tab') ?? 'product';
-  const active = path === '/high' ? 'high' : path === '/' ? tab : path === '/check' ? 'check' : '';
+  const active = path === '/high' ? 'high' : path === '/' ? (tab === 'import' ? 'product' : tab) : '';
   return (
     <nav className="nav-bar" aria-label="Main">
       <div className="nav">
@@ -60,10 +58,6 @@ function TopNav() {
             <span>{t(n.label)}</span>
           </Link>
         ))}
-        <Link href="/check" className="nav-scan" aria-current={active === 'check' ? 'page' : undefined} aria-label={en ? 'Check a barcode' : 'Έλεγχος γραμμωτού κώδικα'}>
-          <Scan />
-          <span>{en ? 'Scan' : 'Σάρωση'}</span>
-        </Link>
       </div>
     </nav>
   );

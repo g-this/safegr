@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import AlertCard from '@/components/AlertCard';
-import { getHighAlerts } from '@/lib/db';
+import { getHighAlerts, getHighCyber } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HighPage() {
-  const [greek, europe] = await Promise.all([getHighAlerts(false, 40), getHighAlerts(true, 20)]);
+  const [greek, europe, cyber] = await Promise.all([getHighAlerts(false, 40), getHighAlerts(true, 20), getHighCyber(15)]);
   return (
     <main className="wrap">
       <h1 className="page-title">🚨 Σοβαρές ειδοποιήσεις / Serious alerts</h1>
@@ -22,6 +22,13 @@ export default async function HighPage() {
         <p className="empty">Δεν υπάρχουν σοβαρές ειδοποιήσεις για την Ελλάδα τις τελευταίες 30 ημέρες στις πηγές που παρακολουθούμε.</p>
       ) : (
         <ul className="list">{greek.map((a) => <li key={a.id}><AlertCard alert={a} /></li>)}</ul>
+      )}
+
+      {cyber.length > 0 && (
+        <>
+          <h2 className="section-title">🔐 Κυβερνοασφάλεια (τελευταίες 90 ημέρες)</h2>
+          <ul className="list">{cyber.map((a) => <li key={a.id}><AlertCard alert={a} /></li>)}</ul>
+        </>
       )}
 
       <details className="extra-box europe-box">

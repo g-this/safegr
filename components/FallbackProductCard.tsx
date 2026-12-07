@@ -1,11 +1,12 @@
 'use client';
 import { useLang } from './LangProvider';
-import { iconFor } from '@/lib/nomoi';
+import { CYBER_CATEGORY, iconFor } from '@/lib/nomoi';
 import type { Alert } from '@/lib/db';
 
 /** Branded Safety Card: used when no official authority image exists. Never uses retail photos or AI mockups. */
 export default function FallbackProductCard({ alert: a }: { alert: Alert }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const cyber = a.category_el === CYBER_CATEGORY;
   return (
     <div className="fallback">
       <div className="fb-head">
@@ -17,7 +18,7 @@ export default function FallbackProductCard({ alert: a }: { alert: Alert }) {
         <span className="fb-icon" aria-hidden="true">{iconFor(a.category_el, a.domain_type)}</span>
       </div>
       <p className="fb-brand">{a.brand_name}</p>
-      <p className="fb-ref"><span>{t('productInfo')}</span>{a.product_ref}</p>
+      <p className="fb-ref"><span>{cyber ? (lang === 'en' ? 'Affected' : 'Επηρεάζει') : t('productInfo')}</span>{a.product_ref}</p>
     </div>
   );
 }
