@@ -11,7 +11,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/privacy-terms` },
     { url: `${SITE_URL}/high` },
     { url: `${SITE_URL}/allergens` },
-    { url: `${SITE_URL}/weekly` },
     { url: `${SITE_URL}/sources` },
     { url: `${SITE_URL}/guide` },
     { url: `${SITE_URL}/check` },

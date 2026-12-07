@@ -216,13 +216,6 @@ main.wrap h1 { font-size: 1.4rem; }
 .section-title { font-size: 1.1rem; margin: 18px 0 8px; }
 .europe-box { margin-top: 20px; }
 .europe-box > ul { margin-top: 10px; }
-body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -2px 8px rgba(15, 41, 66, .08); padding-bottom: env(safe-area-inset-bottom); }
-[data-theme="dark"] .bottom-nav { box-shadow: 0 -2px 8px rgba(0, 0, 0, .4); }
-.bottom-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 760px; margin: 0 auto; padding: 2px 4px; }
-.bottom-row > a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 52px; padding: 4px 2px; border: 0; border-radius: 8px; background: transparent; color: var(--navy); font-size: .64rem; font-weight: 700; line-height: 1.15; text-align: center; text-decoration: none; cursor: pointer; width: 100%; }
-.bottom-row > a span:first-child { font-size: 1.2rem; line-height: 1.2; }
-.bottom-row > a[aria-current="page"] { background: var(--navy); color: var(--bg); }
 .splash { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #0F2942; color: #fff; animation: splash-out .4s ease 1.5s forwards; }
 .splash img { width: 128px; height: 128px; border-radius: 28px; box-shadow: 0 8px 30px rgba(0, 0, 0, .35); }
 .splash-name { margin: 10px 0 0; font-size: 2.2rem; font-weight: 800; letter-spacing: -.02em; }
@@ -232,7 +225,7 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 html[data-splash="seen"] .splash { display: none; }
 /* with reduced motion: no fade, but still shown for 1.5 s */
 @media (prefers-reduced-motion: reduce) { .splash { animation: splash-out .01s linear 1.5s forwards !important; } }
-@media print { .bottom-nav, .splash { display: none !important; } body { padding-bottom: 0; } }
+@media print { .splash { display: none !important; } }
 @media print { .nav-bar { display: none !important; } }
 
 .beach-card{border:1px solid var(--border,#d6dde5);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card,#fff)}
@@ -240,3 +233,10 @@ html[data-splash="seen"] .splash { display: none; }
 .beach-card p{margin:0 0 8px;color:var(--muted);font-size:.9rem}
 .scan-row { margin: 8px 0; }
 .pills-scope { margin-bottom: 6px; }
+
+.allergy-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 6px 0 10px; }
+.allergy-bar .hint { flex-basis: 100%; margin: 0; }
+.allergy-only { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; }
+.allergy-only input { width: 18px; height: 18px; }
+html[data-allergy-only="1"] article.card:not([data-allergen]) { display: none; }
+html[data-allergy-only="1"] li:has(> article.card:not([data-allergen])) { display: none; }

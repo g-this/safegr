@@ -9,6 +9,7 @@ const svg = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke:
 
 const Globe = () => (<svg {...svg}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" /></svg>);
 const Moon = () => (<svg {...svg}><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z" /></svg>);
+const Book = () => (<svg {...svg}><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M9 7h6M9 11h6" /></svg>);
 const Sun = () => (<svg {...svg}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" /></svg>);
 
 const NAV: { id: string; href: string; icon: string; label: Key }[] = [
@@ -16,13 +17,6 @@ const NAV: { id: string; href: string; icon: string; label: Key }[] = [
   { id: 'health', href: '/?tab=health', icon: '💊', label: 'tabHealth' },
   { id: 'water', href: '/?tab=water', icon: '💧', label: 'tabWater' },
   { id: 'cyber', href: '/?tab=cyber', icon: '🔐', label: 'tabCyber' },
-];
-
-const BOTTOM: { href: string; icon: string; el: string; en: string }[] = [
-  { href: '/allergens', icon: '🥜', el: 'Αλλεργίες', en: 'Allergies' },
-  { href: '/weekly', icon: '📅', el: 'Εβδομάδα', en: 'Weekly' },
-  { href: '/guide', icon: '📖', el: 'Οδηγός', en: 'Guide' },
-  { href: '/sources', icon: 'ℹ️', el: 'Πληροφορίες', en: 'Info' },
 ];
 
 function OfflineBar() {
@@ -62,24 +56,6 @@ function TopNav() {
   );
 }
 
-function BottomNav() {
-  const { lang } = useLang();
-  const en = lang === 'en';
-  const path = usePathname();
-  return (
-    <nav className="bottom-nav" aria-label={en ? 'More' : 'Περισσότερα'}>
-      <div className="bottom-row">
-        {BOTTOM.map((b) => (
-          <Link key={b.href} href={b.href} aria-current={path === b.href ? 'page' : undefined}>
-            <span aria-hidden="true">{b.icon}</span>
-            <span>{en ? b.en : b.el}</span>
-          </Link>
-        ))}
-      </div>
-    </nav>
-  );
-}
-
 export default function SiteHeader() {
   const { lang, setLang, t } = useLang();
   const en = lang === 'en';
@@ -110,6 +86,9 @@ export default function SiteHeader() {
             </span>
           </Link>
           <div className="header-tools">
+            <Link href="/guide" className="icon-btn" aria-label={en ? 'Guide and information' : 'Οδηγός και πληροφορίες'} title={en ? 'Guide' : 'Οδηγός'}>
+              <Book /><span className="icon-lbl">{en ? 'Guide' : 'Οδηγός'}</span>
+            </Link>
             <button type="button" className="icon-btn" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}>
               {theme === 'dark' ? <Sun /> : <Moon />}
             </button>
@@ -123,7 +102,6 @@ export default function SiteHeader() {
         <TopNav />
       </Suspense>
       <OfflineBar />
-      <BottomNav />
     </>
   );
 }

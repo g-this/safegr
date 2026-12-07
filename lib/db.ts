@@ -110,9 +110,10 @@ export async function getRecentAlertIds(limit: number): Promise<{ id: string; pu
 }
 
 /** Serious (severity 4-5) alerts of the last 48 hours for a tab. */
-export async function getUrgent(tab: Tab, limit = 3): Promise<Alert[]> {
+export async function getUrgent(tab: Tab, limit = 3, scope: 'gr' | 'eu' | '' = ''): Promise<Alert[]> {
   const { where, args } = tabWhere(tab);
   where.push('severity >= 4', "published_at >= datetime('now', '-48 hours')");
+  if (tab === 'product' && scope) where.push(`is_import_watchlist = ${scope === 'eu' ? 1 : 0}`);
   const { results } = await db()
     .prepare(`SELECT * FROM alerts WHERE ${where.join(' AND ')} ORDER BY severity DESC, published_at DESC LIMIT ?`)
     .bind(...args, limit)
@@ -209,11 +210,3 @@ export async function getHighCyber(limit = 20): Promise<Alert[]> {
   return results;
 }
 
-/** Everything published in the last 7 days, most serious first (water follows its own 30-day rule elsewhere). */
-export async function getWeekly(limit = 150): Promise<Alert[]> {
-  const { results } = await db()
-    .prepare("SELECT * FROM alerts WHERE published_at >= date('now', '-7 days') ORDER BY severity DESC, published_at DESC, id DESC LIMIT ?")
-    .bind(limit)
-    .all<Alert>();
-  return results;
-}

@@ -20,7 +20,7 @@ export default function Filters({ subs, ...state }: Props) {
     const next = { ...state, ...patch };
     const p = new URLSearchParams();
     if (next.tab !== 'product') p.set('tab', next.tab);
-    (['scope', 'nomos', 'cat', 'sub', 'q'] as const).forEach((k) => { if (next[k]) p.set(k, next[k]); });
+    (['scope', 'nomos', 'cat', 'sub', 'q'] as const).forEach((k) => { if (next[k] && !(k === 'scope' && next[k] === 'gr')) p.set(k, next[k]); });
     const qs = p.toString();
     router.push(qs ? `/?${qs}` : '/', { scroll: false });
   };
@@ -33,7 +33,7 @@ export default function Filters({ subs, ...state }: Props) {
         <p className="hint">{t(state.tab === 'health' ? 'healthNote' : state.tab === 'cyber' ? 'cyberNote' : 'importsNote')}</p>
       ) : state.tab === 'product' ? (
         <div className="pills pills-scope" role="group" aria-label={t('tabProducts')}>
-          {([['', 'scopeAll'], ['gr', 'scopeGr'], ['eu', 'scopeEu']] as const).map(([v, k]) => (
+          {([['gr', 'scopeGr'], ['eu', 'scopeEu']] as const).map(([v, k]) => (
             <button key={v} type="button" aria-pressed={state.scope === v} onClick={() => go({ scope: v })}>{t(k)}</button>
           ))}
         </div>

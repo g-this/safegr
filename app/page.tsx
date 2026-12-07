@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import Link from 'next/link';
 import AdSlot from '@/components/AdSlot';
 import AlertCard from '@/components/AlertCard';
+import AllergyBar from '@/components/AllergyBar';
 import Filters from '@/components/Filters';
 import InstallBanner from '@/components/InstallBanner';
 import T from '@/components/T';
@@ -18,20 +19,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const sp = await searchParams;
   const one = (k: string) => { const v = sp[k]; return (Array.isArray(v) ? v[0] : v) ?? ''; };
 
-  const tab: Tab = ['water', 'import', 'health', 'cyber'].includes(one('tab')) ? (one('tab') as Tab) : 'product';
+  const tab: Tab = ['water', 'health', 'cyber'].includes(one('tab')) ? (one('tab') as Tab) : 'product';
   const domain = tab === 'water' ? 'water' : 'product';
   const nomos = tab === 'water' && NOMOI.some((n) => n.el === one('nomos')) ? one('nomos') : '';
   const cat = TAXONOMY.some((c) => c.domain === domain && c.el === one('cat')) ? one('cat') : '';
   const sub = one('sub').slice(0, 80);
-  const scope = tab === 'product' && ['gr', 'eu'].includes(one('scope')) ? (one('scope') as 'gr' | 'eu') : '';
+  // products: Greece by default; the old ?tab=import links open the imports view
+  const scope = tab === 'product' ? (one('scope') === 'eu' || one('tab') === 'import' ? 'eu' : 'gr') : '';
   const q = one('q').trim().slice(0, 80);
   const limit = Math.min(Math.max(Number(one('limit')) || PAGE, PAGE), 100);
 
-  const unfiltered = !nomos && !cat && !sub && !q && !scope && limit === PAGE;
+  const unfiltered = !nomos && !cat && !sub && !q && limit === PAGE;
   const [{ alerts, hasMore }, subs, urgent, lastUpdate] = await Promise.all([
     getAlerts({ tab, scope, nomos, category: cat, subcategory: sub, q, limit }),
     tab === 'water' || tab === 'health' || tab === 'cyber' || cat ? getSubcategories(tab, cat || undefined) : Promise.resolve([]),
-    unfiltered ? getUrgent(tab) : Promise.resolve([]),
+    unfiltered ? getUrgent(tab, 3, scope) : Promise.resolve([]),
     getLastUpdate(),
   ]);
   // created_at is stored either as 'YYYY-MM-DD HH:MM:SS' (older rows) or 'YYYY-MM-DDTHH:MM:SSZ'
@@ -44,7 +46,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
 
   const more = new URLSearchParams();
   if (tab !== 'product') more.set('tab', tab);
-  Object.entries({ scope, nomos, cat, sub, q }).forEach(([k, v]) => v && more.set(k, v));
+  Object.entries({ scope: scope === 'eu' ? 'eu' : '', nomos, cat, sub, q }).forEach(([k, v]) => v && more.set(k, v));
   more.set('limit', String(limit + PAGE));
 
   const inlineAd = pickAd('inline', tab, nomos);
@@ -57,9 +59,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       <Filters tab={tab} scope={scope} nomos={nomos} cat={cat} sub={sub} q={q} subs={subs} />
 
       {tab === 'product' && (
-        <p className="scan-row">
-          <Link className="btn btn-ghost" href="/check"><span aria-hidden="true">▮▯▮▮ </span><T k="scanBtn" /></Link>
-        </p>
+        <>
+          <p className="scan-row">
+            <Link className="btn btn-ghost" href="/check"><span aria-hidden="true">▮▯▮▮ </span><T k="scanBtn" /></Link>
+          </p>
+          <AllergyBar />
+        </>
       )}
 
       {tab === 'cyber' && (

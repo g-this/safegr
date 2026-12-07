@@ -38,7 +38,7 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
   const Heading = full ? 'h1' : 'h2';
 
   return (
-    <article className="card" style={{ '--sev': sev.bg } as CSSProperties}>
+    <article className="card" data-allergen={hit.length > 0 ? '1' : undefined} style={{ '--sev': sev.bg } as CSSProperties}>
       <div className="badges">
         <span className="sev" style={{ background: sev.bg, color: sev.fg }}>
           <b>{a.severity}/5</b> {t(sev.key)}
