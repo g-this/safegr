@@ -26,7 +26,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const cat = TAXONOMY.some((c) => c.domain === domain && c.el === one('cat')) ? one('cat') : '';
   const sub = one('sub').slice(0, 80);
   // products: Greece by default; the old ?tab=import links open the imports view
-  const scope = tab === 'product' ? (one('scope') === 'eu' || one('tab') === 'import' ? 'eu' : 'gr') : '';
+  const scope = tab === 'product' || tab === 'cyber' ? (one('scope') === 'eu' || one('tab') === 'import' ? 'eu' : 'gr') : '';
   const q = one('q').trim().slice(0, 80);
   const limit = Math.min(Math.max(Number(one('limit')) || PAGE, PAGE), 100);
 

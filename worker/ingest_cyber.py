@@ -24,7 +24,7 @@ from urllib.parse import quote, urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
-from common import UA, QuotaExhausted, d1, gemini_json, insert, log
+from common import _tokens, UA, QuotaExhausted, d1, gemini_json, generic_words, insert, log, same_recall
 from taxonomy import CYBER_CATEGORY, CYBER_SUBS, NATIONWIDE
 
 HIBP_URL = "https://haveibeenpwned.com/api/v3/breaches"
@@ -76,13 +76,15 @@ SCHEMA = {
         "is_duplicate": {"type": "BOOLEAN"},
         "resolved": {"type": "BOOLEAN"},
         "organisation": {"type": "STRING"},
+        "scope": {"type": "STRING", "enum": ["greece", "global", "irrelevant"]},
+        "hold_passwords": {"type": "BOOLEAN"},
         "severity": {"type": "INTEGER"},
         "title_el": {"type": "STRING"},
         "title_en": {"type": "STRING"},
         "abstract_el": {"type": "STRING"},
         "abstract_en": {"type": "STRING"},
     },
-    "required": ["is_relevant", "is_duplicate", "resolved", "subcategory_el", "status", "organisation", "severity",
+    "required": ["is_relevant", "is_duplicate", "resolved", "subcategory_el", "status", "organisation", "scope", "hold_passwords", "severity",
                  "title_el", "title_en", "abstract_el", "abstract_en"],
 }
 
@@ -94,6 +96,8 @@ Use ONLY what the item says. Never invent numbers, dates, causes, data types or 
 - subcategory_el: «Διαρροές δεδομένων» (personal data exposed or stolen; also a cyberattack on an organisation), «Απάτες & Phishing» (scam or phishing campaign), «Ευπάθειες & Ενημερώσεις» (a flaw people must patch), «Διακοπές υπηρεσιών» (a service or app is down or degraded).
 - status: «confirmed» only if the item says the organisation or an authority confirmed it, or it is a verified breach record or a CISA entry; «ongoing» if an attack is still in progress; «unconfirmed» if it is only claims by attackers or unnamed sources.
 - organisation: the affected company, service or product in short form (e.g. «gov.gr», «Windows»), or "" if unknown.
+- scope: «greece» if the organisation, service or authority is Greek or the incident targets people in Greece (gov.gr, Taxisnet, ΕΦΚΑ, Greek banks, telecoms, retailers, ΕΛ.ΑΣ scam warnings). «global» if it is an international service or product that many people in Greece use (Google, Microsoft, Apple, Meta apps, TikTok, Cloudflare, Revolut, N26, PayPal, Amazon, Netflix, Steam, widely used software or routers). «irrelevant» for a foreign organisation with no clear presence in Greece (for example a national post office, a regional bank, a hospital, a school district or a city in another country), even if it is big in its own country.
+- hold_passwords: true ONLY if the item says an attack is still going on (attackers may still be inside) AND the authority or organisation advises people NOT to change passwords yet, or to wait for further updates. Otherwise false. If true, say in the abstract, in plain words, that the attack is still in progress and that people should wait for the next official update before changing the password of the affected service. Never invent this advice.
 - For «Διακοπές υπηρεσιών»: severity is 2 (3 only for state services, banks or payments). State what the item says about the cause. If it says a technical fault, or mentions no attack, say in plain words that the item reports no hack or data leak and that accounts are not reported compromised, so the reader does not need to change passwords. If the cause is not stated, say the cause has not been announced yet. If it was an attack (for example DDoS), say so and say whether a leak is reported. Say whether service is restored. Never claim "not hacked" when the item does not support it. Title format «<υπηρεσία> – διακοπή λειτουργίας» plus «(αποκαταστάθηκε)» if resolved.
 - severity 1-5: 5 = confirmed leak of passwords, ID or financial data of many people, or a flaw exploited right now in a widely used product; 4 = confirmed leak of personal data, a widespread scam campaign in Greece, or a flaw exploited now; 3 = limited, unconfirmed or no data leak stated; 1-2 = minor.
 - title_el: max ~80 characters, everyday Greek, format «<who> – <what happened>». Add «(αναφορές, μη επιβεβαιωμένο)» when status is unconfirmed. title_en: the same in plain English.
@@ -210,12 +214,49 @@ def statuspage_items(sp):
     return sorted(out, key=lambda x: x["when"], reverse=True)[:2]
 
 
+# words every cyber headline uses: they never identify one incident
+CYBER_STOP = frozenset(_tokens("διακοπή λειτουργίας κυβερνοεπίθεση κυβερνοεπίθεσης διαρροή δεδομένων παραβίαση επίθεση επίθεσης ενημέρωση περιμένετε "
+                               "εξέλιξη επιβεβαιωμένο αναφορές υπηρεσίας υπηρεσιών αποκαταστάθηκε προβλήματα πρόβλημα λογαριασμών κωδικών phishing απάτη ευπάθεια"))
+
+
+def _same_incident(a, b, generic):
+    """a, b: rows with title_el, brand_name, subcategory_el. Same organisation + same kind of incident, or very similar titles."""
+    norm_org = lambda r: re.sub(r"\W+", "", str(r.get("brand_name") or "").lower())
+    oa, ob = norm_org(a), norm_org(b)
+    if oa and oa == ob and a.get("subcategory_el") == b.get("subcategory_el") and oa != "δενναφερεται":
+        return True
+    return same_recall(f"{a['title_el']} {a.get('brand_name') or ''}", f"{b['title_el']} {b.get('brand_name') or ''}", generic | CYBER_STOP)
+
+
+def recent_rows(days=90):
+    return d1("SELECT id, title_el, brand_name, subcategory_el, severity, published_at, cyber_status FROM alerts "
+              "WHERE category_el = ? AND published_at >= datetime('now', ?) ORDER BY published_at DESC", [CYBER_CATEGORY[0], f"-{days} days"])
+
+
+def merge_duplicates():
+    """One entry per incident: of each group of rows about the same incident keep the newest, delete the rest."""
+    rows = recent_rows()
+    generic = generic_words([r["title_el"] for r in rows], min_df=3)
+    kept = []
+    for r in rows:  # newest first
+        if any(_same_incident(r, k, generic) for k in kept):
+            d1("DELETE FROM alerts WHERE id = ?", [r["id"]])
+            log(f"removed duplicate cyber entry: {r['title_el'][:70]}")
+        else:
+            kept.append(r)
+
+
 def main():
     max_new = int(os.getenv("CYBER_MAX_NEW") or "12")
     days = int(os.getenv("CYBER_SINCE_DAYS") or "90")
     since = iso(datetime.now(timezone.utc) - timedelta(days=days))
 
     d1("CREATE TABLE IF NOT EXISTS ingest_skips (id TEXT PRIMARY KEY)")
+    try:
+        d1("ALTER TABLE alerts ADD COLUMN cyber_status TEXT")
+    except Exception:
+        pass  # column already there
+    merge_duplicates()
     known = {r["id"] for r in d1("SELECT id FROM alerts WHERE id LIKE 'cyber-%'")}
     known |= {r["id"] for r in d1("SELECT id FROM ingest_skips WHERE id LIKE 'cyber-%'")}
 
@@ -251,27 +292,41 @@ def main():
         try:
             listed = "\n".join(f"- {t}" for t in recent) or "(nothing yet)"
             ai = gemini_json(PROMPT, SCHEMA, f"ALREADY LISTED:\n{listed}\n\nITEM:\n" + it["text"][:3000])
-            if not ai["is_relevant"] or ai["is_duplicate"]:
-                d1("INSERT OR IGNORE INTO ingest_skips (id) VALUES (?)", [it["id"]])
-                log(f"skip ({'duplicate' if ai['is_duplicate'] else 'not relevant'}): {it['id']} {it['ref'][:60]}")
-                continue
             sub = ai["subcategory_el"] if ai["subcategory_el"] in CYBER_SUBS else SUBS[0]
             now = iso(datetime.now(timezone.utc))
             org = (ai["organisation"] or it["org"] or "").strip()
+            status = "hold" if ai["hold_passwords"] else "ongoing" if ai["status"] == "ongoing" and not ai["resolved"] else ""
+            # the same incident may already be listed: keep ONE entry, replace it only if this item changes the situation
+            rows = recent_rows()
+            generic = generic_words([r["title_el"] for r in rows], min_df=3)
+            cand = {"title_el": ai["title_el"], "brand_name": org, "subcategory_el": sub}
+            old = next((r for r in rows if _same_incident(cand, r, generic)), None)
+            changes = old is not None and (ai["resolved"] or (old.get("cyber_status") or "") != status)
+            if (not ai["is_relevant"] or ai["scope"] == "irrelevant" or ai["is_duplicate"] and not changes
+                    or old is not None and not changes):
+                d1("INSERT OR IGNORE INTO ingest_skips (id) VALUES (?)", [it["id"]])
+                why = ("not relevant" if not ai["is_relevant"] else "not about Greece or services used in Greece" if ai["scope"] == "irrelevant"
+                       else "duplicate")
+                log(f"skip ({why}): {it['id']} {it['ref'][:60]}")
+                continue
+            if old is not None:
+                d1("DELETE FROM alerts WHERE id = ?", [old["id"]])
+                log(f"replacing the older entry about the same incident: {old['title_el'][:70]}")
             insert({
                 "id": it["id"], "reference_code": it["id"], "source_agency": it["agency"], "source_url": it["url"],
                 "published_at": it["when"], "domain_type": "product", "category_el": cat_el, "category_en": cat_en,
                 "subcategory_el": sub, "subcategory_en": CYBER_SUBS[sub], "nomos_el": NATIONWIDE,
-                "origin_country_el": "", "is_import_watchlist": 0,
+                "origin_country_el": "", "is_import_watchlist": 1 if ai["scope"] == "global" else 0,
                 "brand_name": org or "Δεν αναφέρεται", "product_ref": it["ref"],
                 "severity": max(1, min(3 if sub == OUTAGE else 5, int(ai["severity"]))),
                 "title_el": ai["title_el"], "title_en": ai["title_en"],
                 "abstract_el": ai["abstract_el"], "abstract_en": ai["abstract_en"],
                 "image_url": None, "image_credit": None, "created_at": now,
             })
+            d1("UPDATE alerts SET cyber_status = ? WHERE id = ?", [status, it["id"]])
             done += 1
             recent.insert(0, ai["title_el"])
-            log(f"saved {it['id']} [{ai['status']}]: {ai['title_el']}")
+            log(f"saved {it['id']} [{ai['status']}, {ai['scope']}{', hold passwords' if status == 'hold' else ''}]: {ai['title_el']}")
         except QuotaExhausted as e:
             log(f"STOP: {e}. Remaining items are retried on the next run.")
             break

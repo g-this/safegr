@@ -29,14 +29,17 @@ export default function Filters({ subs, ...state }: Props) {
 
   return (
     <section className="filters">
-      {state.tab === 'import' || state.tab === 'health' || state.tab === 'cyber' ? (
-        <p className="hint">{t(state.tab === 'health' ? 'healthNote' : state.tab === 'cyber' ? 'cyberNote' : 'importsNote')}</p>
-      ) : state.tab === 'product' ? (
-        <div className="pills pills-scope" role="group" aria-label={t('tabProducts')}>
-          {([['gr', 'scopeGr'], ['eu', 'scopeEu']] as const).map(([v, k]) => (
-            <button key={v} type="button" aria-pressed={state.scope === v} onClick={() => go({ scope: v })}>{t(k)}</button>
-          ))}
-        </div>
+      {state.tab === 'import' || state.tab === 'health' ? (
+        <p className="hint">{t(state.tab === 'health' ? 'healthNote' : 'importsNote')}</p>
+      ) : state.tab === 'product' || state.tab === 'cyber' ? (
+        <>
+          <div className="pills pills-scope" role="group" aria-label={t(state.tab === 'cyber' ? 'tabCyber' : 'tabProducts')}>
+            {([['gr', 'scopeGr'], ['eu', state.tab === 'cyber' ? 'scopeWorld' : 'scopeEu']] as const).map(([v, k]) => (
+              <button key={v} type="button" aria-pressed={state.scope === v} onClick={() => go({ scope: v })}>{t(k)}</button>
+            ))}
+          </div>
+          {state.tab === 'cyber' && <p className="hint">{t('cyberNote')}</p>}
+        </>
       ) : (
         <>
           <label className="field">

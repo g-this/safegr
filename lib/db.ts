@@ -27,6 +27,7 @@ export interface Alert {
   image_url: string | null;
   image_credit: string | null;
   created_at: string;
+  cyber_status?: string | null; // '' | 'ongoing' | 'hold' (cyber incidents still in progress)
 }
 
 export interface AlertFilters {
@@ -54,7 +55,7 @@ function tabWhere(tab: Tab): { where: string[]; args: (string | number)[] } {
 export async function getAlerts(f: AlertFilters): Promise<{ alerts: Alert[]; hasMore: boolean }> {
   const { where, args } = tabWhere(f.tab);
 
-  if (f.tab === 'product' && f.scope) where.push(`is_import_watchlist = ${f.scope === 'eu' ? 1 : 0}`);
+  if ((f.tab === 'product' || f.tab === 'cyber') && f.scope) where.push(`is_import_watchlist = ${f.scope === 'eu' ? 1 : 0}`);
   if (f.nomos && f.tab !== 'import' && f.tab !== 'health' && f.tab !== 'cyber') {
     if (f.tab === 'product') {
       where.push('(nomos_el = ? OR nomos_el = ?)'); // regional + nationwide
@@ -113,7 +114,7 @@ export async function getRecentAlertIds(limit: number): Promise<{ id: string; pu
 export async function getUrgent(tab: Tab, limit = 3, scope: 'gr' | 'eu' | '' = ''): Promise<Alert[]> {
   const { where, args } = tabWhere(tab);
   where.push('severity >= 4', "published_at >= datetime('now', '-48 hours')");
-  if (tab === 'product' && scope) where.push(`is_import_watchlist = ${scope === 'eu' ? 1 : 0}`);
+  if ((tab === 'product' || tab === 'cyber') && scope) where.push(`is_import_watchlist = ${scope === 'eu' ? 1 : 0}`);
   const { results } = await db()
     .prepare(`SELECT * FROM alerts WHERE ${where.join(' AND ')} ORDER BY severity DESC, published_at DESC LIMIT ?`)
     .bind(...args, limit)

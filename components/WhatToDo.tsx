@@ -31,6 +31,18 @@ const BREACH: Plan = {
   more: CYBER_GUIDE,
 };
 
+const HOLD: Plan = {
+  title: ['Η επίθεση συνεχίζεται: τι να κάνεις τώρα', 'The attack is ongoing: what to do now'],
+  steps: [
+    ['Διάβασε την επίσημη ανακοίνωση και ακολούθησε ό,τι λέει. Σε αυτό το περιστατικό η οδηγία είναι να περιμένεις νεότερη ενημέρωση.', 'Read the official notice and follow it. For this incident the advice is to wait for a further update.'],
+    ['Μην αλλάξεις ακόμη τον κωδικό της επηρεαζόμενης υπηρεσίας. Αν οι επιτιθέμενοι είναι ακόμη μέσα, ένας νέος κωδικός μπορεί να υποκλαπεί ξανά.', 'Do not change the password of the affected service yet. If the attackers are still inside, a new password could be captured again.'],
+    ['Αν χρησιμοποιείς τον ίδιο κωδικό και σε ΑΛΛΕΣ υπηρεσίες, μπορείς να τον αλλάξεις εκεί ήδη τώρα, εκτός αν η πηγή λέει το αντίθετο.', 'If you use the same password on OTHER services, you can change it there now, unless the source says otherwise.'],
+    ['Στο μεταξύ μην πατάς συνδέσμους σε μηνύματα που αναφέρουν το περιστατικό και μην δίνεις κωδικούς ή κωδικούς μίας χρήσης σε κανέναν.', 'Meanwhile do not click links in messages about the incident and do not give passwords or one-time codes to anyone.'],
+    ['Κοίταξε τις κινήσεις και τις ρυθμίσεις του λογαριασμού σου και ενημέρωσε την αρχή ή την τράπεζα αν δεις κάτι που δεν έκανες εσύ.', 'Check your account activity and settings, and tell the authority or your bank if you see anything you did not do.'],
+    ['Όταν βγει η επόμενη επίσημη ενημέρωση ή άρση, τότε άλλαξε τον κωδικό και ενεργοποίησε επαλήθευση σε δύο βήματα (2FA).', 'When the next official update or all-clear is out, then change the password and turn on two-step verification (2FA).'],
+  ],
+};
+
 const SCAM: Plan = {
   title: ['Πώς προστατεύεσαι από την απάτη', 'How to protect yourself from the scam'],
   steps: [
@@ -146,6 +158,8 @@ const WATER: Plan = {
 export function planFor(a: Alert): Plan {
   if (a.category_el === CYBER_CATEGORY) {
     if (a.subcategory_el === 'Διακοπές υπηρεσιών') return OUTAGE;
+    // a hold applies while the incident is fresh; later, the source may have a newer update
+    if (a.cyber_status === 'hold' && Date.now() - new Date(a.published_at).getTime() < 7 * 86400000) return HOLD;
     if (a.subcategory_el === 'Απάτες & Phishing') return SCAM;
     if (a.subcategory_el === 'Ευπάθειες & Ενημερώσεις') return VULN;
     return BREACH;

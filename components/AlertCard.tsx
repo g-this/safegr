@@ -46,6 +46,9 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
         </span>
         {a.is_import_watchlist ? <span className="tag tag-import">{t('importWatch')}</span> : null}
         {withdrawn ? <span className="tag tag-withdrawn">{t('withdrawn')}</span> : null}
+        {a.cyber_status && (
+          <span className="tag tag-withdrawn">{a.cyber_status === 'hold' ? (en ? 'Ongoing: wait for the official update' : 'Σε εξέλιξη: περίμενε επίσημη ενημέρωση') : (en ? 'Ongoing' : 'Σε εξέλιξη')}</span>
+        )}
         {a.source_agency.startsWith('Δημοσίευμα Τύπου') && (
           <span className="tag tag-withdrawn">{en ? 'Press report, official notice pending' : 'Δημοσίευμα Τύπου, αναμένεται επίσημη ανακοίνωση'}</span>
         )}
