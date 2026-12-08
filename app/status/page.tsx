@@ -10,6 +10,7 @@ const LABELS: Record<string, string> = {
   rasff: 'EU RASFF (εισαγόμενα τρόφιμα)',
   water: 'Νερό (ΔΕΥΑ / ΕΥΔΑΠ / ΕΥΑΘ)',
   beaches: 'Παραλίες (bathingwaterprofiles.gr)',
+  press: 'Δημοσιεύματα για ανακλήσεις (Google News)',
   eof: 'ΕΟΦ (φάρμακα & ιατροτεχνολογικά)',
   safetygate: 'EU Safety Gate (μη τρόφιμα)',
   cyber: 'Κυβερνοασφάλεια (HIBP, CISA, ελληνικές πηγές)',

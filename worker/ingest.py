@@ -16,7 +16,7 @@ import requests
 from bs4 import BeautifulSoup
 from PIL import Image
 
-from common import UA, QuotaExhausted, d1, gemini_json, insert, log
+from common import UA, QuotaExhausted, d1, drop_press_duplicates, gemini_json, insert, log
 from taxonomy import NATIONWIDE, NOMOI, PRODUCT_TAXONOMY
 
 BASE = "https://www.efet.gr"
@@ -168,7 +168,9 @@ def main():
                 log(f"skip (not a recall): {url}")
                 continue
             image = next((c for c in candidates[:5] if good_image(c)), None)
-            insert(build_row(item_id, url, image, ai))
+            row = build_row(item_id, url, image, ai)
+            insert(row)
+            drop_press_duplicates(row['title_el'])
             done += 1
             log(f"saved efet-{item_id}: {ai['title_el']} (image: {'yes' if image else 'no'})")
         except QuotaExhausted as e:

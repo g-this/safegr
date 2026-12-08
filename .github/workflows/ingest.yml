@@ -61,6 +61,9 @@ jobs:
           PAGES: ${{ inputs.pages || '5' }}
           MAX_NEW: ${{ inputs.max_new || '15' }}
         run: python worker/ingest.py
+      - name: Press reports of recalls (until ΕΦΕΤ lists them)
+        if: ${{ !cancelled() }}
+        run: python worker/ingest_press.py
       - name: EU RASFF (imports)
         if: ${{ !cancelled() }}
         env:

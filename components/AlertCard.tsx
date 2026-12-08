@@ -46,6 +46,9 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
         </span>
         {a.is_import_watchlist ? <span className="tag tag-import">{t('importWatch')}</span> : null}
         {withdrawn ? <span className="tag tag-withdrawn">{t('withdrawn')}</span> : null}
+        {a.source_agency.startsWith('Δημοσίευμα Τύπου') && (
+          <span className="tag tag-withdrawn">{en ? 'Press report, official notice pending' : 'Δημοσίευμα Τύπου, αναμένεται επίσημη ανακοίνωση'}</span>
+        )}
         {hit.length > 0 && (
           <span className="tag tag-allergen">⚠ {en ? 'Your allergens' : 'Τα αλλεργιογόνα σου'}: {hit.map((id) => ALLERGENS.find((x) => x.id === id)?.[en ? 'en' : 'el']).join(', ')}</span>
         )}

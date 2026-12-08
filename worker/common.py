@@ -97,6 +97,19 @@ def insert(row, extra_text=""):
     save_barcodes(row["id"], f"{row.get('product_ref') or ''} {extra_text}")
 
 
+def drop_press_duplicates(title):
+    """When the official item arrives, remove the press-report items about the same recall (>= 2 shared distinctive words)."""
+    try:
+        words = lambda t: {w for w in re.findall(r"[\w]{5,}", str(t).lower())}
+        mine = words(title)
+        for r in d1("SELECT id, title_el FROM alerts WHERE id LIKE 'press-%'"):
+            if len(mine & words(r["title_el"])) >= 2:
+                d1("DELETE FROM alerts WHERE id = ?", [r["id"]])
+                log(f"removed press report {r['id']}: the official notice is now listed")
+    except Exception:
+        pass
+
+
 def save_barcodes(alert_id, text):
     """Store EAN/UPC-like numbers (12-14 digits) found in the text so /check can match a scanned product."""
     try:
