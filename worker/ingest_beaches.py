@@ -354,7 +354,7 @@ def main():
     if not all(allowed(rp, u) for u in sample):
         log("STOP: robots.txt of bathingwaterprofiles.gr disallows these pages for automated access. Nothing was fetched. "
             "Ask the ministry for permission (ggenvr@ypen.gr) or use the official EEA dataset instead.")
-        record_run("error", 0, 0, "robots.txt of bathingwaterprofiles.gr disallows automated access: nothing was fetched")
+        record_run("blocked", 0, 0, "robots.txt of bathingwaterprofiles.gr disallows automated access: nothing is fetched until the ministry gives permission")
         return
     if rp is not None and rp.crawl_delay(AGENT):
         delay = max(delay, float(rp.crawl_delay(AGENT)))

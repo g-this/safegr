@@ -38,8 +38,8 @@ export default async function StatusPage() {
             const old = !toDate(r.last_ok_at) || Date.now() - (toDate(r.last_ok_at)?.getTime() ?? 0) > 48 * 3600 * 1000;
             return (
               <li key={r.source} className="card">
-                <strong>{ok && !old ? '✅' : '⚠️'} {LABELS[r.source] ?? r.source}</strong>
-                <span>Τελευταία εκτέλεση: {fmt(r.ran_at)} · {ok ? 'επιτυχής' : 'με σφάλμα'}</span>
+                <strong>{r.status === 'blocked' ? '⛔' : ok && !old ? '✅' : '⚠️'} {LABELS[r.source] ?? r.source}</strong>
+                <span>Τελευταία εκτέλεση: {fmt(r.ran_at)} · {ok ? 'επιτυχής' : r.status === 'blocked' ? 'δεν επιτρέπεται (robots.txt)' : 'με σφάλμα'}</span>
                 <span>Νέες καταχωρήσεις: {r.saved} · Αποτυχίες: {r.failed}</span>
                 <span>Τελευταία επιτυχία: {fmt(r.last_ok_at)}{old ? ' (πάνω από 48 ώρες)' : ''}</span>
                 {r.note && <span>{r.note}</span>}

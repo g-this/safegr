@@ -18,6 +18,9 @@ def main():
         return
     bad = []
     for r in rows:
+        if r["status"] == "blocked":  # the source forbids robots: a decision, not a failure
+            log(f"blocked {r['source']}: {r['note'] or ''}")
+            continue
         problem = r["status"] != "ok" or not r["last_ok_at"] or r["last_ok_at"] < limit
         log(f"{'PROBLEM' if problem else 'ok     '} {r['source']}: last run {r['ran_at']}, last ok {r['last_ok_at']}, status {r['status']} {r['note'] or ''}")
         if problem:

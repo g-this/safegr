@@ -4,7 +4,7 @@ name: beaches
 # roughly two weeks, which matches the monthly sampling. Separate from the 4-hourly ingest so it never delays it.
 on:
   schedule:
-    - cron: "40 3 * * *"
+    - cron: "40 3 * * 1"  # weekly while robots.txt blocks us; set back to daily ("40 3 * * *") once the ministry allows access
   workflow_dispatch:
     inputs:
       batch:

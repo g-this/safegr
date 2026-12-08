@@ -40,7 +40,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
     beachMode ? getBeaches({ nomos, q, limit }) : Promise.resolve({ beaches: [], hasMore: false, total: 0 }),
   ]);
   const beachRun = beachMode && beachRes.total === 0 ? (await getSourceRuns()).find((r) => r.source === 'beaches') ?? null : null;
-  const subs = tab === 'water' ? [...subsRaw.filter((s) => s.el !== BEACH_SUB.el), BEACH_SUB] : subsRaw;
+  const haveBeaches = tab === 'water' ? (beachMode ? beachRes.total > 0 : (await getBeaches({ limit: 1 })).total > 0) : false;
+  const subs = tab === 'water' && (haveBeaches || beachMode) ? [...subsRaw.filter((s) => s.el !== BEACH_SUB.el), BEACH_SUB] : subsRaw;
   const hasMore = beachMode ? beachRes.hasMore : moreAlerts;
   // created_at is stored either as 'YYYY-MM-DD HH:MM:SS' (older rows) or 'YYYY-MM-DDTHH:MM:SSZ'
   const lastDate = lastUpdate ? new Date(lastUpdate.endsWith('Z') ? lastUpdate : lastUpdate.replace(' ', 'T') + 'Z') : null;
@@ -97,7 +98,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         <aside className="beach-card">
           <h2><T k="beachTitle" /></h2>
           <p><T k="beachText" /></p>
-          <Link className="btn" href="/?tab=water&sub=%CE%A0%CE%B1%CF%81%CE%B1%CE%BB%CE%AF%CE%B5%CF%82"><T k="beachSearch" /></Link>
+          {haveBeaches ? (
+            <Link className="btn" href="/?tab=water&sub=%CE%A0%CE%B1%CF%81%CE%B1%CE%BB%CE%AF%CE%B5%CF%82"><T k="beachSearch" /></Link>
+          ) : (
+            <a className="btn" href="https://bathingwaterprofiles.gr" target="_blank" rel="noopener noreferrer"><T k="beachOfficial" /></a>
+          )}
         </aside>
       )}
 
