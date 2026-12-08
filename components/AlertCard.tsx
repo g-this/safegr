@@ -9,7 +9,7 @@ import WhatToDo from './WhatToDo';
 import { NATIONWIDE, severityMeta } from '@/lib/i18n';
 import { ALLERGENS, FOOD_CATEGORIES, loadAllergens, matchAllergens } from '@/lib/allergens';
 import { findNomos } from '@/lib/nomoi';
-import { safeUrl } from '@/lib/safe';
+import { hasValue, safeUrl } from '@/lib/safe';
 import type { Alert } from '@/lib/db';
 
 export default function AlertCard({ alert: a, full = false }: { alert: Alert; full?: boolean }) {
@@ -79,8 +79,8 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
 
       {image && (
         <>
-          <p className="brand">{a.brand_name}</p>
-          <p className="ref"><span>{t('productInfo')}</span>{a.product_ref}</p>
+          {hasValue(a.brand_name) && <p className="brand">{a.brand_name}</p>}
+          {hasValue(a.product_ref) && <p className="ref"><span>{t('productInfo')}</span>{a.product_ref}</p>}
         </>
       )}
 

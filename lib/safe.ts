@@ -8,3 +8,7 @@ export function safeUrl(u?: string | null): string | null {
     return null;
   }
 }
+
+/** False for empty text or the placeholders we store when a notice names nothing («Δεν αναφέρεται»). */
+export const hasValue = (v: string | null | undefined): v is string =>
+  !!v && !/^\s*(δεν αναφέρεται|δεν διευκρινίζεται|not stated|not specified|n\/a|-+)\s*\.?\s*$/i.test(v);
