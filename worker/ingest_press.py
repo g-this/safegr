@@ -16,7 +16,7 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 
-from common import QuotaExhausted, d1, gemini_json, insert, log
+from common import QuotaExhausted, d1, gemini_json, generic_words, insert, log, official_texts, same_recall
 from ingest import PROMPT as BASE_PROMPT, SCHEMA as BASE_SCHEMA, build_row
 from ingest_cyber import feed_items, gnews, iso
 from taxonomy import NATIONWIDE
@@ -28,19 +28,22 @@ FEEDS = [
     {"key": "gn-recall", "name": "Google News", "hint": False, "cap": 6,
      "url": gnews('ανάκληση προϊόντος OR "ανακαλείται" OR "ανακαλεί" παρτίδες καταναλωτές when:3d')},
 ]
+PLACEHOLDER = re.compile(r"\s*(δεν αναφέρεται|δείτε την πηγή)", re.I)
 RECALL_WORDS = re.compile(r"ανάκλη|ανακαλ|ανακλήθ|απόσυρ|ανακλ", re.I)
 
 SCHEMA = copy.deepcopy(BASE_SCHEMA)
 SCHEMA["properties"]["is_duplicate"] = {"type": "BOOLEAN"}
 SCHEMA["properties"]["in_greece"] = {"type": "BOOLEAN"}
-SCHEMA["required"] += ["is_duplicate", "in_greece"]
+SCHEMA["properties"]["has_product_name"] = {"type": "BOOLEAN"}
+SCHEMA["required"] += ["is_duplicate", "in_greece", "has_product_name"]
 
 PROMPT = BASE_PROMPT + """
 EXTRA RULES for this item. It is NOT the official notice: it is a news headline plus a short summary written by a news site.
 - is_recall: true ONLY if it reports a recall or withdrawal of a consumer product that applies in Greece (ordered by ΕΦΕΤ or another Greek authority, or done by a company in Greece). false for opinions, old stories, recalls in other countries only, fines, inspections.
 - in_greece: true if the recall applies to products sold in Greece.
 - is_duplicate: true if the SAME product recall is already in the ALREADY LISTED titles (same product and reason), even if worded differently.
-- product_ref: only batch numbers and dates that appear in the text; otherwise «Δείτε την πηγή για τις παρτίδες».
+- has_product_name: true ONLY if the text names the exact recalled product (brand and product, e.g. «WOWCHI MOCHI SALTED CARAMEL»). false if it only says «παγωτά», «προϊόντα», «τρόφιμα» or names only a company or a category. Never guess a name.
+- product_ref: START with the exact product name as written, then the batch numbers and dates that appear in the text; if no batches are given add «Παρτίδες: δείτε την πηγή». brand_name: the brand or company as written.
 - abstract_el / abstract_en: one extra last sentence: «Δημοσίευμα Τύπου: η επίσημη ανακοίνωση του ΕΦΕΤ δεν έχει ακόμη καταχωριστεί εδώ. Έλεγξε την πηγή και τις παρτίδες.» / the same in English.
 """
 
@@ -52,6 +55,14 @@ def main():
 
     d1("CREATE TABLE IF NOT EXISTS ingest_skips (id TEXT PRIMARY KEY)")
     d1("DELETE FROM alerts WHERE id LIKE 'press-%' AND published_at < datetime('now', ?)", [f"-{keep} days"])
+    # no recall without an exact product name; and none that an official item already covers
+    d1("DELETE FROM alerts WHERE id LIKE 'press-%' AND (product_ref IS NULL OR product_ref = '' OR product_ref LIKE 'Δεν αναφέρεται%' OR product_ref LIKE 'Δείτε την πηγή%')")
+    official = official_texts()
+    generic = generic_words(official)
+    for r in d1("SELECT id, title_el, brand_name, product_ref FROM alerts WHERE id LIKE 'press-%'"):
+        if any(same_recall(f"{r['title_el']} {r['brand_name']} {r['product_ref']}", o, generic) for o in official):
+            d1("DELETE FROM alerts WHERE id = ?", [r["id"]])
+            log(f"removed press report {r['id']}: an official item covers it")
     known = {r["id"] for r in d1("SELECT id FROM alerts WHERE id LIKE 'press-%'")}
     known |= {r["id"] for r in d1("SELECT id FROM ingest_skips WHERE id LIKE 'press-%'")}
 
@@ -81,9 +92,12 @@ def main():
         try:
             listed = "\n".join(f"- {t}" for t in recent) or "(nothing yet)"
             ai = gemini_json(PROMPT, SCHEMA, f"ALREADY LISTED:\n{listed}\n\nITEM:\n{it['text'][:2500]}")
-            if not ai["is_recall"] or not ai["in_greece"] or ai["is_duplicate"] or ai["category_el"] == HEALTH:
+            named = bool(ai["has_product_name"]) and len((ai["product_ref"] or "").strip()) >= 6 and not PLACEHOLDER.match(ai["product_ref"])
+            covered = any(same_recall(f"{ai['title_el']} {ai['brand_name']} {ai['product_ref']}", o, generic) for o in official)
+            if not ai["is_recall"] or not ai["in_greece"] or ai["is_duplicate"] or covered or not named or ai["category_el"] == HEALTH:
                 d1("INSERT OR IGNORE INTO ingest_skips (id) VALUES (?)", [it["id"]])
-                why = "duplicate" if ai["is_duplicate"] else "health (own collector)" if ai["category_el"] == HEALTH else "not a Greek recall"
+                why = ("duplicate" if ai["is_duplicate"] or covered else "no exact product name" if not named
+                       else "health (own collector)" if ai["category_el"] == HEALTH else "not a Greek recall")
                 log(f"skip ({why}): {it['ref'][:70]}")
                 continue
             row = build_row("x", it["url"], None, ai)

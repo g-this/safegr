@@ -4,6 +4,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 
 import requests
 
@@ -97,13 +98,39 @@ def insert(row, extra_text=""):
     save_barcodes(row["id"], f"{row.get('product_ref') or ''} {extra_text}")
 
 
-def drop_press_duplicates(title):
-    """When the official item arrives, remove the press-report items about the same recall (>= 2 shared distinctive words)."""
+def _tokens(text):
+    t = unicodedata.normalize("NFD", str(text or "").lower())
+    t = "".join(c for c in t if not unicodedata.combining(c)).replace("ς", "σ")
+    return {w for w in re.findall(r"[^\W\d_]{5,}", t)}
+
+
+def same_recall(a, b, generic=frozenset()):
+    """True if two texts talk about the same recalled product: >= 2 shared distinctive words, or one shared Latin brand-like
+    word (WOWCHI, VEMONDO). Words that appear in many recent titles (salmonella, chicken, recall...) never count."""
+    shared = (_tokens(a) & _tokens(b)) - generic
+    return len(shared) >= 2 or any(re.fullmatch(r"[a-z]{5,}", w) for w in shared)
+
+
+def generic_words(texts, min_df=4):
+    """Words found in at least min_df of the given texts: too common to identify one product."""
+    from collections import Counter
+    c = Counter(w for t in texts for w in _tokens(t))
+    return frozenset(w for w, n in c.items() if n >= min_df)
+
+
+def official_texts(days=14):
+    """Title + brand + product of the recent non-press product alerts."""
+    return [f"{r['title_el']} {r['brand_name']} {r['product_ref']}" for r in d1(
+        "SELECT title_el, brand_name, product_ref FROM alerts WHERE domain_type = 'product' AND id NOT LIKE 'press-%' "
+        "AND published_at >= datetime('now', ?) ORDER BY published_at DESC LIMIT 300", [f"-{days} days"])]
+
+
+def drop_press_duplicates(text):
+    """When an official item arrives, remove the press-report items about the same recall."""
     try:
-        words = lambda t: {w for w in re.findall(r"[\w]{5,}", str(t).lower())}
-        mine = words(title)
-        for r in d1("SELECT id, title_el FROM alerts WHERE id LIKE 'press-%'"):
-            if len(mine & words(r["title_el"])) >= 2:
+        generic = generic_words(official_texts())
+        for r in d1("SELECT id, title_el, brand_name, product_ref FROM alerts WHERE id LIKE 'press-%'"):
+            if same_recall(text, f"{r['title_el']} {r['brand_name']} {r['product_ref']}", generic):
                 d1("DELETE FROM alerts WHERE id = ?", [r["id"]])
                 log(f"removed press report {r['id']}: the official notice is now listed")
     except Exception:

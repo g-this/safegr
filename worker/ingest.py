@@ -170,7 +170,7 @@ def main():
             image = next((c for c in candidates[:5] if good_image(c)), None)
             row = build_row(item_id, url, image, ai)
             insert(row)
-            drop_press_duplicates(row['title_el'])
+            drop_press_duplicates(f"{row['title_el']} {row['brand_name']} {row['product_ref']}")
             done += 1
             log(f"saved efet-{item_id}: {ai['title_el']} (image: {'yes' if image else 'no'})")
         except QuotaExhausted as e:
