@@ -73,6 +73,11 @@ def _record_run(status, saved, failed, note):
         pass
 
 
+def record_run(status, saved, failed, note):
+    """Write this collector's run (shown on /status). status: 'ok' or 'error'."""
+    _record_run(status, saved, failed, note)
+
+
 def _crash_hook(exc_type, exc, tb):
     _record_run("error", 0, 0, f"{exc_type.__name__}: {exc}")
     sys.__excepthook__(exc_type, exc, tb)

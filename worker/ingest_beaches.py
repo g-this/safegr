@@ -26,7 +26,7 @@ from urllib.parse import urlparse
 import requests
 from bs4 import BeautifulSoup
 
-from common import QuotaExhausted, d1, gemini_json, get_text, log
+from common import QuotaExhausted, d1, gemini_json, get_text, log, record_run
 from taxonomy import NOMOI
 
 BASE = "https://bathingwaterprofiles.gr"
@@ -63,11 +63,47 @@ def allowed(rp, url):
 
 
 # ---------- map page ----------
+def _json_after(html, key):
+    """The {...} JSON object that follows `"key":` somewhere in the page (brace matching), or None."""
+    i = html.find(f'"{key}"')
+    while i != -1:
+        j = html.find("{", i)
+        if j == -1:
+            return None
+        depth, k, in_str, esc = 0, j, False, False
+        while k < len(html):
+            c = html[k]
+            if in_str:
+                esc = (c == "\\" and not esc)
+                if c == '"' and not esc:
+                    in_str = False
+            elif c == '"':
+                in_str = True
+            elif c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+                if depth == 0:
+                    try:
+                        return json.loads(html[j:k + 1])
+                    except ValueError:
+                        break
+            k += 1
+        i = html.find(f'"{key}"', i + 1)
+    return None
+
+
 def drupal_settings(html):
     m = re.search(r'<script[^>]*data-drupal-selector="drupal-settings-json"[^>]*>(.*?)</script>', html, re.S)
-    if not m:
-        raise RuntimeError("drupalSettings JSON not found on the map page")
-    return json.loads(m.group(1))
+    if m:
+        try:
+            return json.loads(m.group(1))
+        except ValueError:
+            pass
+    found = _json_after(html, "coastMap")
+    if found is not None:
+        return {"coastMap": found}
+    raise RuntimeError("coastMap JSON not found on the map page (the page may have changed, or it was a block page)")
 
 
 def _num(v):
@@ -121,6 +157,9 @@ def find_items(node, out, depth=0):
         if isinstance(geo, dict) and "coordinates" in geo:
             flat.setdefault("coordinates", geo["coordinates"])
         code = next((m.group(0) for v in flat.values() if isinstance(v, str) for m in [CODE_RE.search(v)] if m), None)
+        if not code:  # a field named like a code, holding a letters+digits id
+            code = next((str(v).strip() for k, v in flat.items() if re.search(r"code|kodik|^bw", k, re.I)
+                         and isinstance(v, str) and re.fullmatch(r"[A-Za-z]{2,4}[A-Za-z0-9]{6,}", v.strip())), None)
         if code:
             lat, lng = _latlng(flat)
             nomos = _pick(flat, r"nomo|prefect|regional|periferei|ενότητα|enotita")
@@ -146,7 +185,7 @@ def parse_map(html):
     root = s.get("coastMap", s)
     items = {}
     find_items(root, items)
-    if DEBUG and items:
+    if items:
         first = next(iter(items.values()))
         log(f"map: {len(items)} beaches; fields of the first item: {first['_keys']}; example: { {k: v for k, v in first.items() if k != '_keys'} }")
     return list(items.values())
@@ -315,15 +354,21 @@ def main():
     if not all(allowed(rp, u) for u in sample):
         log("STOP: robots.txt of bathingwaterprofiles.gr disallows these pages for automated access. Nothing was fetched. "
             "Ask the ministry for permission (ggenvr@ypen.gr) or use the official EEA dataset instead.")
-        log("done: 0 saved, 0 failed")
+        record_run("error", 0, 0, "robots.txt of bathingwaterprofiles.gr disallows automated access: nothing was fetched")
         return
     if rp is not None and rp.crawl_delay(AGENT):
         delay = max(delay, float(rp.crawl_delay(AGENT)))
 
     ensure_tables()
-    items = parse_map(fetch(MAP_URL))
+    try:
+        html = fetch(MAP_URL)
+        items = parse_map(html)
+    except Exception as e:
+        record_run("error", 0, 0, f"map page failed: {type(e).__name__}: {e}"[:280])
+        raise
     if not items:
-        log("FAILED: no beaches found in the map page JSON. Run once with BEACH_DEBUG=1 to see its structure.")
+        log(f"page start: {html[:300]!r}")
+        record_run("error", 0, 0, "no beaches found in the map page JSON (structure changed or blocked page)")
         sys.exit(1)
     sync_map(items)
     try:
@@ -371,9 +416,13 @@ def main():
                 log("STOP: 8 failures in a row (portal down or blocking us). Retried on the next run.")
                 break
         time.sleep(delay)
+    total = d1("SELECT COUNT(*) AS n, SUM(fetched_at IS NOT NULL) AS f, SUM(annual_json IS NOT NULL) AS a FROM beaches")[0]
+    note = f"{total['n']} beaches in the table, {total['f'] or 0} with samples, {total['a'] or 0} with a classification"
+    log(note)
     log(f"done: {done} saved, {failed} failed")
     if failed and not done:
         sys.exit(1)
+    record_run("ok", done, failed, note)
 
 
 if __name__ == "__main__":

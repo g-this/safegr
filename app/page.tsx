@@ -8,7 +8,7 @@ import Filters from '@/components/Filters';
 import InstallBanner from '@/components/InstallBanner';
 import T from '@/components/T';
 import { pickAd } from '@/lib/ads';
-import { getAlerts, getBeaches, getLastUpdate, getSubcategories, getUrgent } from '@/lib/db';
+import { getAlerts, getBeaches, getLastUpdate, getSourceRuns, getSubcategories, getUrgent } from '@/lib/db';
 import { BEACH_SUB, NOMOI, TAXONOMY, type Tab } from '@/lib/nomoi';
 
 export const dynamic = 'force-dynamic';
@@ -39,6 +39,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
     getLastUpdate(),
     beachMode ? getBeaches({ nomos, q, limit }) : Promise.resolve({ beaches: [], hasMore: false, total: 0 }),
   ]);
+  const beachRun = beachMode && beachRes.total === 0 ? (await getSourceRuns()).find((r) => r.source === 'beaches') ?? null : null;
   const subs = tab === 'water' ? [...subsRaw.filter((s) => s.el !== BEACH_SUB.el), BEACH_SUB] : subsRaw;
   const hasMore = beachMode ? beachRes.hasMore : moreAlerts;
   // created_at is stored either as 'YYYY-MM-DD HH:MM:SS' (older rows) or 'YYYY-MM-DDTHH:MM:SSZ'
@@ -104,7 +105,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         <>
           <p className="hint"><T k="beachCount" />: {beachRes.total}. <a href="https://bathingwaterprofiles.gr" target="_blank" rel="noopener noreferrer"><T k="beachLink" /></a></p>
           {beachRes.beaches.length === 0 ? (
-            <p className="empty"><T k="beachEmpty" /></p>
+            <>
+              <p className="empty"><T k="beachEmpty" /></p>
+              {beachRun && beachRun.status !== 'ok' && <p className="hint">Συλλογή παραλιών: {beachRun.note || 'σφάλμα'}</p>}
+              {!beachRun && beachRes.total === 0 && !q && !nomos && <p className="hint">Η συλλογή παραλιών δεν έχει ολοκληρωθεί ακόμη. Δες το asfales.gr/status.</p>}
+            </>
           ) : (
             <ul className="list">
               {beachRes.beaches.map((b) => <li key={b.code}><BeachCard beach={b} /></li>)}
