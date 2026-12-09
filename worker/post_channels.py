@@ -5,7 +5,7 @@ Each channel is used only when its secrets exist, so nothing happens until you s
   Viber:    VIBER_TOKEN (channel info screen -> Developer Tools) and VIBER_FROM (channel super admin id)
 Each alert is posted once per channel (table chan_posted). At most CHAN_MAX_POSTS per channel per run (default 10, most severe first).
 Greek items come first; at most CHAN_MAX_IMPORTS (default 3) imported ones per run; near-duplicate titles are skipped.
-A photo is sent when the alert has an official image_url.
+Every post carries a picture: the official image_url if there is one, else our category card (public/cards, needs a deploy).
 Optional: CHAN_MIN_SEVERITY (default 1 = everything), CHAN_HOURS (default 24).
 Env: CF_ACCOUNT_ID, CF_API_TOKEN, D1_DATABASE_ID
 """
@@ -50,9 +50,25 @@ def text_for(r):
             f"Τι να κάνετε και επίσημη πηγή:\n{SITE}/alert/{r['id']}")
 
 
+def card_for(r):
+    """Our own category card (public/cards/*.jpg), used when the alert has no official image."""
+    if r["domain_type"] == "water":
+        k = "water"
+    elif r["category_el"] == "Κυβερνοασφάλεια":
+        k = "cyberworld" if r["is_import_watchlist"] else "cyber"
+    elif r["category_el"] == "Φάρμακα & Ιατροτεχνολογικά":
+        k = "health"
+    elif r["category_el"] in ("Τρόφιμα", "Ποτά"):
+        k = "food"
+    else:
+        k = "products"
+    return f"{SITE}/cards/{k}.jpg"
+
+
 def photo_of(r):
+    """The alert's official image if it has one, otherwise the category card."""
     u = str(r.get("image_url") or "")
-    return u if u.startswith("https://") and len(u) < 500 else ""
+    return u if u.startswith("https://") and len(u) < 500 else card_for(r)
 
 
 def short_caption(r):
