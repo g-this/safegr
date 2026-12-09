@@ -14,15 +14,10 @@
 
 </div>
 
-<!--
-Screenshots: add 3 phone screenshots (about 390x844) to docs/screenshots/ and uncomment.
-
 <p align="center">
-  <img src="docs/screenshots/home.png" width="240" alt="Latest alerts">
-  <img src="docs/screenshots/alert.png" width="240" alt="Alert with «Τι να κάνεις» steps">
-  <img src="docs/screenshots/allergens.png" width="240" alt="Allergen filter">
+  <img src="docs/screenshots/mockup.png" alt="asfales.gr on a phone: latest alerts, «Τι να κάνεις» steps and the allergen filter" width="900">
 </p>
--->
+<p align="center"><sub>Illustrative mock-up with sample data. The products shown are fictional.</sub></p>
 
 ## What it is
 
