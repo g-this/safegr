@@ -31,6 +31,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@graph': [
+                { '@type': 'WebSite', name: 'asfales.gr', url: SITE_URL, inLanguage: ['el', 'en'] },
+                { '@type': 'Organization', name: 'asfales.gr', url: SITE_URL, logo: `${SITE_URL}/icon-192.png` },
+              ],
+            }).replace(/</g, '\\u003c'),
+          }}
+        />
         <div className="splash" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icon.svg" alt="" width={128} height={128} />
