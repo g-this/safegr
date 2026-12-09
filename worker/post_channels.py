@@ -4,6 +4,8 @@ Each channel is used only when its secrets exist, so nothing happens until you s
   Telegram: TG_BOT_TOKEN (from @BotFather) and TG_CHAT_ID (e.g. @asfales_gr, the bot must be an admin of the channel)
   Viber:    VIBER_TOKEN (channel info screen -> Developer Tools) and VIBER_FROM (channel super admin id)
 Each alert is posted once per channel (table chan_posted). At most CHAN_MAX_POSTS per channel per run (default 10, most severe first).
+Greek items come first; at most CHAN_MAX_IMPORTS (default 3) imported ones per run; near-duplicate titles are skipped.
+A photo is sent when the alert has an official image_url.
 Optional: CHAN_MIN_SEVERITY (default 1 = everything), CHAN_HOURS (default 24).
 Env: CF_ACCOUNT_ID, CF_API_TOKEN, D1_DATABASE_ID
 """
@@ -13,12 +15,13 @@ import time
 
 import requests
 
-from common import UA, d1, log
+from common import UA, d1, generic_words, log, same_recall
 
 SITE = "https://asfales.gr"
 MIN_SEVERITY = int(os.getenv("CHAN_MIN_SEVERITY") or "1")
 HOURS = int(os.getenv("CHAN_HOURS") or "24")
 NATIONWIDE = "Πανελλαδικά"
+MAX_IMPORTS = int(os.getenv("CHAN_MAX_IMPORTS") or "3")  # EU/imported items per channel per run, so Greek items are not buried
 
 
 def tag_for(r):
@@ -47,8 +50,27 @@ def text_for(r):
             f"Τι να κάνετε και επίσημη πηγή:\n{SITE}/alert/{r['id']}")
 
 
+def photo_of(r):
+    u = str(r.get("image_url") or "")
+    return u if u.startswith("https://") and len(u) < 500 else ""
+
+
+def short_caption(r):
+    link = f"{SITE}/alert/{r['id']}"
+    emoji = tag_for(r).split(" ")[0]
+    room = 118 - len(link) - len(emoji) - 3
+    title = r["title_el"] if len(r["title_el"]) <= room else r["title_el"][:room - 1].rstrip() + "…"
+    return f"{emoji} {title}\n{link}"
+
+
 def send_telegram(token, chat, r):
     try:
+        photo = photo_of(r)
+        if photo:
+            resp = requests.post(f"https://api.telegram.org/bot{token}/sendPhoto", headers=UA,
+                                 json={"chat_id": chat, "photo": photo, "caption": text_for(r)[:1000]}, timeout=30)
+            if resp.ok:
+                return True, "photo"
         resp = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", headers=UA,
                              json={"chat_id": chat, "text": text_for(r)}, timeout=30)
     except requests.RequestException as e:  # the message of the exception can contain the token URL
@@ -58,12 +80,46 @@ def send_telegram(token, chat, r):
 
 def send_viber(token, sender, r):
     try:
+        photo = photo_of(r)
+        if photo:
+            resp = requests.post("https://chatapi.viber.com/pa/post", headers=UA, timeout=30,
+                                 json={"auth_token": token, "from": sender, "type": "picture", "text": short_caption(r), "media": photo})
+            if resp.ok and resp.json().get("status") == 0:
+                return True, "photo"
+            log(f"viber: photo post failed ({resp.text[:120]}), sending text instead")
         resp = requests.post("https://chatapi.viber.com/pa/post", headers=UA, timeout=30,
                              json={"auth_token": token, "from": sender, "type": "text", "text": text_for(r)})
     except requests.RequestException as e:
         return False, type(e).__name__
     ok = resp.ok and resp.json().get("status") == 0
     return ok, f"HTTP {resp.status_code} {resp.text[:200]}"
+
+
+def pick(name, limit):
+    """Candidates for one channel: Greek first, no near-duplicates of recent posts or of each other, few imports."""
+    rows = d1(
+        "SELECT id, title_el, severity, domain_type, category_el, is_import_watchlist, nomos_el, image_url FROM alerts "
+        "WHERE severity >= ? AND published_at >= datetime('now', ?) "
+        "AND id NOT IN (SELECT id FROM chan_posted WHERE channel = ?) "
+        "ORDER BY is_import_watchlist ASC, severity DESC, published_at DESC LIMIT 80", [MIN_SEVERITY, f"-{HOURS} hours", name])
+    recent = [r["title_el"] for r in d1(
+        "SELECT a.title_el FROM chan_posted c JOIN alerts a ON a.id = c.id "
+        "WHERE c.channel = ? AND c.posted_at >= datetime('now', '-7 days')", [name])]
+    generic = generic_words(recent + [r["title_el"] for r in rows])
+    chosen, imports = [], 0
+    for r in rows:
+        if len(chosen) >= limit:
+            break
+        t = r["title_el"]
+        if any(same_recall(t, x, generic) for x in recent + [c["title_el"] for c in chosen]):
+            log(f"{name}: skip near-duplicate {r['id']}: {t[:60]}")
+            continue
+        if r["is_import_watchlist"] and r["domain_type"] != "water":
+            if imports >= MAX_IMPORTS:
+                continue
+            imports += 1
+        chosen.append(r)
+    return chosen
 
 
 def main():
@@ -82,11 +138,7 @@ def main():
     limit = int(os.getenv("CHAN_MAX_POSTS") or "10")
     failed_all = True
     for name, send in channels:
-        rows = d1(
-            "SELECT id, title_el, severity, domain_type, category_el, is_import_watchlist, nomos_el FROM alerts "
-            "WHERE severity >= ? AND published_at >= datetime('now', ?) "
-            "AND id NOT IN (SELECT id FROM chan_posted WHERE channel = ?) "
-            "ORDER BY severity DESC, published_at DESC LIMIT ?", [MIN_SEVERITY, f"-{HOURS} hours", name, limit])
+        rows = pick(name, limit)
         log(f"{name}: {len(rows)} alerts to post")
         for r in rows:
             ok, info = send(r)
