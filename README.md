@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# asfales.gr
 
-## Getting Started
+Bilingual (Greek default, English) mobile-first PWA that gathers official food and product recalls, EU food alerts, medicine recalls, drinking-water notices and online/cyber incidents in one place. Every item links back to the official source. It is an information service and not an official one.
 
-First, run the development server:
+Live: https://asfales.gr
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## What it shows
+
+| Tab | Content | Sources |
+|---|---|---|
+| Products 🛒 | Food, product and vehicle recalls, Greece / imported | ΕΦΕΤ, EU RASFF, EU Safety Gate, press reports until ΕΦΕΤ lists them |
+| Medicines 💊 | Medicine and medical-device recalls | ΕΟΦ |
+| Water 💧 | Drinking-water notices per prefecture | Municipal water utilities (ΔΕΥΑ) |
+| Online 🔐 | Cyber incidents, Greece / worldwide | Official advisories and news feeds |
+
+Also: allergen filter (stored only on the device), per-alert «Τι να κάνεις» steps, product check by barcode or lot, RSS feed, read-only JSON API.
+
+## Stack
+
+- Next.js 16 (App Router) on Cloudflare Workers via OpenNext
+- Cloudflare D1 (`asfales-db`)
+- Python collectors run by GitHub Actions, summaries and translations with Gemini
+
+## Layout
+
+```
+app/          pages and API routes (/api/alerts, /api/barcode, /api/relay)
+components/   UI components
+lib/          database access, i18n, helpers
+worker/       Python collectors (ingest*.py), shared code in common.py
+.github/      ingest.yml (every 4 hours), beaches.yml (weekly)
+schema.sql    database schema      seed.sql    local test data only
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Local test data: `npx wrangler d1 execute asfales-db --local --file=seed.sql` (never `--remote`).
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run deploy      # builds with OpenNext and publishes to Cloudflare
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Pushing to GitHub does not publish the site by itself.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Ingest
 
-## Deploy on Vercel
+`worker/ingest*.py` read the official sources, ask Gemini for a short structured summary, and write to D1. Failing sources are shown on `/status`. A source whose `robots.txt` forbids automated access is recorded as `blocked` and is not fetched.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Secrets (GitHub → Settings → Secrets and variables → Actions): `CF_ACCOUNT_ID`, `CF_API_TOKEN` (D1 edit only), `D1_DATABASE_ID`, `GEMINI_API_KEY`, `GEMINI_MODEL`, and optionally `RELAY_TOKEN`, `FB_PAGE_ID`, `FB_PAGE_TOKEN`. Never commit secrets.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Data and terms
+
+Data comes from public bodies and is credited per item. Summaries are AI-generated and may contain errors: the official notice always prevails. Privacy and terms: https://asfales.gr/privacy-terms. Contact: contact@asfales.gr.

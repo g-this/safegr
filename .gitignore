@@ -43,3 +43,12 @@ next-env.d.ts
 
 .open-next
 .wrangler
+
+# cloudflare / local
+/.open-next
+/.wrangler
+.dev.vars
+
+# python
+__pycache__/
+*.pyc
