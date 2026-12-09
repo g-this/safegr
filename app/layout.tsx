@@ -4,6 +4,7 @@ import { LangProvider } from '@/components/LangProvider';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import { SITE_URL } from '@/lib/i18n';
+import { CF_BEACON_TOKEN } from '@/lib/config';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -55,6 +56,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div id="main-content" tabIndex={-1}>{children}</div>
           <SiteFooter />
         </LangProvider>
+        {CF_BEACON_TOKEN && (
+          <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })} />
+        )}
       </body>
     </html>
   );

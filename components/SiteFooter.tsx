@@ -8,7 +8,7 @@ export default function SiteFooter() {
     <footer className="site-footer">
       <div className="wrap">
         <p>{t('footer')}</p>
-        <p><Link href="/privacy-terms">{t('privacy')}</Link></p>
+        <p><Link href="/privacy-terms">{t('privacy')}</Link> · <Link href="/perioxi">{t('regions')}</Link> · <Link href="/widget">Widget</Link></p>
         <p>
           <a href="/api/alerts">API</a> · <a href="/feed.xml">RSS</a>
         </p>

@@ -239,3 +239,21 @@ export async function getBeaches(f: { nomos?: string; q?: string; limit?: number
     return { beaches: [], hasMore: false, total: 0 };
   }
 }
+
+/** Alerts tied to one region (water notices and regional recalls), newest first. */
+export async function getAlertsByNomos(nomos: string, limit = 30): Promise<Alert[]> {
+  const { results } = await db()
+    .prepare('SELECT * FROM alerts WHERE nomos_el = ? ORDER BY published_at DESC, id DESC LIMIT ?')
+    .bind(nomos, limit)
+    .all<Alert>();
+  return results;
+}
+
+/** Regions that have at least one alert, with the date of the newest one. */
+export async function getNomosWithAlerts(): Promise<{ nomos_el: string; last: string }[]> {
+  const { results } = await db()
+    .prepare('SELECT nomos_el, MAX(published_at) AS last FROM alerts WHERE nomos_el != ? AND nomos_el != \'\' GROUP BY nomos_el')
+    .bind(NATIONWIDE)
+    .all<{ nomos_el: string; last: string }>();
+  return results;
+}

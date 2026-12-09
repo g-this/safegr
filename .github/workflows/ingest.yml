@@ -94,6 +94,14 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
         run: python worker/post_facebook.py
+      - name: Post serious alerts to Telegram and Viber
+        if: ${{ !cancelled() }}
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          VIBER_TOKEN: ${{ secrets.VIBER_TOKEN }}
+          VIBER_FROM: ${{ secrets.VIBER_FROM }}
+        run: python worker/post_channels.py
       - name: Check collector health (emails you on failure)
         if: ${{ !cancelled() }}
         run: python worker/check_health.py

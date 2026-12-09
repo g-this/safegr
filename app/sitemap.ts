@@ -1,11 +1,13 @@
 import type { MetadataRoute } from 'next';
-import { getRecentAlertIds } from '@/lib/db';
+import { getNomosWithAlerts, getRecentAlertIds } from '@/lib/db';
+import { findNomos, nomosSlug } from '@/lib/nomoi';
 import { SITE_URL } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const rows = await getRecentAlertIds(1000);
+  const regions = await getNomosWithAlerts();
   return [
     { url: SITE_URL, changeFrequency: 'hourly' },
     { url: `${SITE_URL}/privacy-terms` },
@@ -15,6 +17,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/guide` },
     { url: `${SITE_URL}/check` },
     { url: `${SITE_URL}/stats` },
+    { url: `${SITE_URL}/perioxi` },
+    { url: `${SITE_URL}/widget` },
+    ...regions.flatMap((r) => { const n = findNomos(r.nomos_el); return n ? [{ url: `${SITE_URL}/perioxi/${nomosSlug(n)}`, lastModified: r.last }] : []; }),
     ...rows.map((r) => ({ url: `${SITE_URL}/alert/${r.id}`, lastModified: r.published_at })),
   ];
 }

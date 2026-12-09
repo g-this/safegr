@@ -4,11 +4,11 @@ import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 // CSP is production-only (Next dev tooling needs eval). 'unsafe-inline' is required for Next's inline hydration scripts.
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

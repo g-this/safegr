@@ -53,6 +53,10 @@ export const NOMOI: Named[] = [
   { el: 'Χανίων', en: 'Chania' },
 ];
 
+/** URL slug of a region, from its English name: «Thera (Santorini)» → thera-santorini. */
+export const nomosSlug = (n: Named) => n.en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const findNomosBySlug = (slug: string) => NOMOI.find((n) => nomosSlug(n) === slug);
+
 export const findNomos = (el: string) => NOMOI.find((n) => n.el === el);
 
 export const TAXONOMY: Category[] = [

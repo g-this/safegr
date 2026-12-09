@@ -8,11 +8,11 @@ const SECTIONS = [
   },
   {
     el: { h: 'Cookies και δεδομένα', p: [
-      'Δεν χρησιμοποιούμε cookies παρακολούθησης, εργαλεία αναλυτικών στοιχείων ή διαφημιστικά cookies, ούτε ζητάμε λογαριασμό ή προσωπικά στοιχεία. Γι’ αυτό δεν εμφανίζεται banner cookies.',
+      'Δεν χρησιμοποιούμε cookies παρακολούθησης ή διαφημιστικά cookies, ούτε ζητάμε λογαριασμό ή προσωπικά στοιχεία. Μετράμε μόνο συνολικές επισκέψεις με το Cloudflare Web Analytics, που δεν χρησιμοποιεί cookies και δεν δημιουργεί προφίλ χρηστών. Γι’ αυτό δεν εμφανίζεται banner cookies.',
       'Η επιλογή γλώσσας και η απόρριψη της πρότασης εγκατάστασης αποθηκεύονται μόνο στη συσκευή σας, στον τοπικό χώρο αποθήκευσης του προγράμματος περιήγησης, και δεν αποστέλλονται σε εμάς.',
       'Η υπηρεσία φιλοξενείται στο Cloudflare, το οποίο μπορεί να καταγράφει τεχνικά δεδομένα αιτημάτων (π.χ. διεύθυνση IP, ώρα, σελίδα) για λόγους ασφάλειας και λειτουργίας του δικτύου διανομής (CDN). Περισσότερα στην πολιτική απορρήτου του Cloudflare.'] },
     en: { h: 'Cookies and data', p: [
-      'We use no tracking cookies, analytics tools or advertising cookies, and we do not ask for an account or personal details. That is why there is no cookie banner.',
+      'We use no tracking cookies or advertising cookies, and we do not ask for an account or personal details. We only count overall visits with Cloudflare Web Analytics, which uses no cookies and builds no user profiles. That is why there is no cookie banner.',
       'Your language choice and your dismissal of the install prompt are stored only on your device, in your browser’s local storage, and are never sent to us.',
       'The service is hosted on Cloudflare, which may log technical request data (such as IP address, time and page) for CDN operation and security. See Cloudflare’s privacy policy for details.'] },
   },
