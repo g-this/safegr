@@ -77,29 +77,21 @@ schema.sql    database schema
 seed.sql      local test data only
 ```
 
-## Run it yourself
+## Run it locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-Local test data (never use `--remote`):
+Local test data goes into a **local** database only:
 
 ```bash
 npx wrangler d1 execute asfales-db --local --file=schema.sql
 npx wrangler d1 execute asfales-db --local --file=seed.sql
 ```
 
-Deploy to Cloudflare:
-
-```bash
-npm run deploy
-```
-
-Pushing to GitHub does not publish the site by itself.
-
-The collectors need these GitHub Actions secrets: `CF_ACCOUNT_ID`, `CF_API_TOKEN` (D1 edit only), `D1_DATABASE_ID`, `GEMINI_API_KEY`, `GEMINI_MODEL`, and optionally `RELAY_TOKEN`, `FB_PAGE_ID`, `FB_PAGE_TOKEN`. Never commit secrets.
+The live site and its data are operated privately by the maintainer: nobody can publish to asfales.gr or change its data with this repository, because that needs the maintainer's own Cloudflare and GitHub credentials, which are never stored here. To run your own copy, create your own Cloudflare account and D1 database, replace the names and IDs in `wrangler.jsonc`, and add your own keys. Never commit secrets.
 
 ## Data and attribution
 
