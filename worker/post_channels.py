@@ -1,9 +1,10 @@
-"""Post new SERIOUS alerts (severity >= 4, last 48 h) to a Telegram channel and/or a Viber channel.
+"""Post new alerts of ANY severity (last 24 h) to a Telegram channel and/or a Viber channel, each with a category tag.
 
 Each channel is used only when its secrets exist, so nothing happens until you set them:
   Telegram: TG_BOT_TOKEN (from @BotFather) and TG_CHAT_ID (e.g. @asfales_gr, the bot must be an admin of the channel)
   Viber:    VIBER_TOKEN (channel info screen -> Developer Tools) and VIBER_FROM (channel super admin id)
-Each alert is posted once per channel (table chan_posted). At most CHAN_MAX_POSTS per channel per run (default 3).
+Each alert is posted once per channel (table chan_posted). At most CHAN_MAX_POSTS per channel per run (default 10, most severe first).
+Optional: CHAN_MIN_SEVERITY (default 1 = everything), CHAN_HOURS (default 24).
 Env: CF_ACCOUNT_ID, CF_API_TOKEN, D1_DATABASE_ID
 """
 import os
@@ -15,11 +16,35 @@ import requests
 from common import UA, d1, log
 
 SITE = "https://asfales.gr"
-MIN_SEVERITY = int(os.getenv("CHAN_MIN_SEVERITY") or "4")
+MIN_SEVERITY = int(os.getenv("CHAN_MIN_SEVERITY") or "1")
+HOURS = int(os.getenv("CHAN_HOURS") or "24")
+NATIONWIDE = "Πανελλαδικά"
+
+
+def tag_for(r):
+    """Category tag line, e.g. «🔐 #Κυβερνοασφάλεια #Ελλάδα»."""
+    if r["domain_type"] == "water":
+        tag = "💧 #Νερό"
+    elif r["category_el"] == "Κυβερνοασφάλεια":
+        tag = "🔐 #Κυβερνοασφάλεια " + ("#Παγκόσμια" if r["is_import_watchlist"] else "#Ελλάδα")
+    elif r["category_el"] == "Φάρμακα & Ιατροτεχνολογικά":
+        tag = "💊 #Φάρμακα"
+    elif r["category_el"] == "Τρόφιμα" or r["category_el"] == "Ποτά":
+        tag = "🍽️ #Τρόφιμα" + (" #Εισαγόμενα" if r["is_import_watchlist"] else "")
+    else:
+        tag = "🛒 #Προϊόντα" + (" #Εισαγόμενα" if r["is_import_watchlist"] else "")
+    return tag
+
+
+def severity_for(sev):
+    return "🔴 Υψηλή σοβαρότητα" if sev >= 4 else "🟠 Μέτρια σοβαρότητα" if sev == 3 else "🟢 Χαμηλή σοβαρότητα"
 
 
 def text_for(r):
-    return f"⚠️ {r['title_el']}\n\nΤι να κάνετε και επίσημη πηγή:\n{SITE}/alert/{r['id']}"
+    where = f"\n📍 Π.Ε. {r['nomos_el']}" if r["nomos_el"] and r["nomos_el"] != NATIONWIDE else ""
+    return (f"{tag_for(r)} · {severity_for(r['severity'])}\n"
+            f"⚠️ {r['title_el']}{where}\n\n"
+            f"Τι να κάνετε και επίσημη πηγή:\n{SITE}/alert/{r['id']}")
 
 
 def send_telegram(token, chat, r):
@@ -54,13 +79,14 @@ def main():
         return
 
     d1("CREATE TABLE IF NOT EXISTS chan_posted (id TEXT, channel TEXT, posted_at TEXT, PRIMARY KEY (id, channel))")
-    limit = int(os.getenv("CHAN_MAX_POSTS") or "3")
+    limit = int(os.getenv("CHAN_MAX_POSTS") or "10")
     failed_all = True
     for name, send in channels:
         rows = d1(
-            "SELECT id, title_el FROM alerts WHERE severity >= ? AND published_at >= datetime('now', '-48 hours') "
+            "SELECT id, title_el, severity, domain_type, category_el, is_import_watchlist, nomos_el FROM alerts "
+            "WHERE severity >= ? AND published_at >= datetime('now', ?) "
             "AND id NOT IN (SELECT id FROM chan_posted WHERE channel = ?) "
-            "ORDER BY severity DESC, published_at DESC LIMIT ?", [MIN_SEVERITY, name, limit])
+            "ORDER BY severity DESC, published_at DESC LIMIT ?", [MIN_SEVERITY, f"-{HOURS} hours", name, limit])
         log(f"{name}: {len(rows)} alerts to post")
         for r in rows:
             ok, info = send(r)
