@@ -27,7 +27,7 @@ export interface Alert {
   image_url: string | null;
   image_credit: string | null;
   created_at: string;
-  cyber_status?: string | null; // '' | 'ongoing' | 'hold' (cyber incidents still in progress)
+  cyber_status?: string | null; // '' | 'ongoing' | 'hold' (in progress) | 'nopass' (leak without passwords)
 }
 
 export interface AlertFilters {
