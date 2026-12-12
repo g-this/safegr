@@ -43,6 +43,31 @@ const HOLD: Plan = {
   ],
 };
 
+// Attack on the Greek state services (Taxisnet, gov.gr, ΑΑΔΕ): same hold, with the lockout warning
+const HOLD_GOV: Plan = {
+  title: ['Κυβερνοεπίθεση σε κρατικές υπηρεσίες: τι να κάνεις τώρα', 'Attack on state services: what to do now'],
+  steps: [
+    ['Περίμενε νεότερη ενημέρωση από τους αρμόδιους φορείς (gov.gr, ΑΑΔΕ, Αστυνομία) ή από τα ειδησεογραφικά δελτία. Η επίθεση θεωρείται σε εξέλιξη.', 'Wait for a further update from the authorities (gov.gr, the tax authority, the Police) or the news. The attack is considered ongoing.'],
+    ['Μην αλλάξεις τώρα κωδικούς στο Taxisnet ή στο gov.gr. Αν οι επιτιθέμενοι είναι ακόμη μέσα, ο νέος κωδικός μπορεί να υποκλαπεί ξανά.', 'Do not change your Taxisnet or gov.gr passwords now. If the attackers are still inside, the new password could be captured again.'],
+    ['Προσοχή: αν προσπαθήσεις να αλλάξεις κωδικό τώρα, ο λογαριασμός μπορεί να κλειδώσει και να χρειαστείς νέο κλειδάριθμο.', 'Warning: if you try to change the password now, the account may lock and you may need a new key number (κλειδάριθμος).'],
+    ['Αν χρησιμοποιείς τον ίδιο κωδικό και σε ΑΛΛΕΣ υπηρεσίες, μπορείς να τον αλλάξεις εκεί ήδη τώρα.', 'If you use the same password on OTHER services, you can change it there now.'],
+    ['Μην πατάς συνδέσμους σε SMS ή email που αναφέρουν την επίθεση ή «επιστροφές φόρου», και μην δίνεις κωδικούς σε κανέναν.', 'Do not click links in SMS or emails that mention the attack or «tax refunds», and do not give codes to anyone.'],
+    ['Όταν βγει επίσημη ενημέρωση ή άρση, τότε άλλαξε τον κωδικό και ενεργοποίησε επαλήθευση σε δύο βήματα όπου υπάρχει.', 'When an official update or all-clear is out, then change the password and turn on two-step verification where available.'],
+  ],
+};
+
+// Data leaked but NO passwords or logins involved (for example ΑΜΚΑ, ΑΦΜ, names, prescriptions)
+const BREACH_NOPASS: Plan = {
+  title: ['Διαρροή δεδομένων χωρίς κωδικούς: τι να κάνεις', 'Data leak without passwords: what to do'],
+  steps: [
+    ['Δεν χρειάζεται να αλλάξεις κωδικό: η ανακοίνωση δεν αναφέρει διαρροή κωδικών ή λογαριασμών.', 'You do not need to change a password: the notice does not mention passwords or accounts being leaked.'],
+    ['Ο ΑΜΚΑ, ο ΑΦΜ και τα στοιχεία ταυτότητας δεν αλλάζουν, άρα δεν υπάρχει κάτι που μπορείς να κάνεις για τους ίδιους τους αριθμούς.', 'ΑΜΚΑ, tax numbers and ID details cannot be changed, so there is nothing to do about the numbers themselves.'],
+    ['Το πραγματικό ρίσκο είναι κλήσεις, SMS ή email που παριστάνουν τον οργανισμό ή την υπηρεσία και χρησιμοποιούν τα στοιχεία σου για να φανούν αληθινά. Μην απαντάς και μην πατάς συνδέσμους.', 'The real risk is calls, SMS or emails that pretend to be the organisation and use your details to look real. Do not reply and do not click links.'],
+    ['Μην δίνεις ποτέ κωδικούς μίας χρήσης, κωδικούς e-banking ή στοιχεία κάρτας σε κανέναν που σε καλεί ή σου γράφει.', 'Never give one-time codes, e-banking codes or card details to anyone who calls or writes to you.'],
+    ['Διάβασε την επίσημη ανακοίνωση του οργανισμού. Μπορείς να ζητήσεις γραπτά από αυτόν να σου πει αν περιλαμβάνεσαι, και να απευθυνθείς στην Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα.', 'Read the organisation’s official notice. You can ask it in writing whether you are affected, and you can contact the Hellenic Data Protection Authority.'],
+  ],
+};
+
 const SCAM: Plan = {
   title: ['Πώς προστατεύεσαι από την απάτη', 'How to protect yourself from the scam'],
   steps: [
@@ -159,7 +184,10 @@ export function planFor(a: Alert): Plan {
   if (a.category_el === CYBER_CATEGORY) {
     if (a.subcategory_el === 'Διακοπές υπηρεσιών') return OUTAGE;
     // a hold applies while the incident is fresh; later, the source may have a newer update
-    if (a.cyber_status === 'hold' && Date.now() - new Date(a.published_at).getTime() < 7 * 86400000) return HOLD;
+    if (a.cyber_status === 'hold' && Date.now() - new Date(a.published_at).getTime() < 7 * 86400000) {
+      return /taxis|ταξις|ααδε|aade|gov\.gr/i.test(`${a.brand_name ?? ''} ${a.title_el}`) ? HOLD_GOV : HOLD;
+    }
+    if (a.cyber_status === 'nopass' && a.subcategory_el === 'Διαρροές δεδομένων') return BREACH_NOPASS;
     if (a.subcategory_el === 'Απάτες & Phishing') return SCAM;
     if (a.subcategory_el === 'Ευπάθειες & Ενημερώσεις') return VULN;
     return BREACH;
