@@ -60,3 +60,23 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(cacheFirst(req));
   }
 });
+
+// Web push: a notification for a serious alert or emergency; tapping it opens the alert on asfales.gr.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  const title = String(d.title || 'asfales.gr').slice(0, 120);
+  const url = typeof d.url === 'string' && d.url.startsWith('/') ? d.url : '/';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: String(d.body || '').slice(0, 200), icon: '/icon-192.png', badge: '/icon-192.png', tag: url, data: { url },
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const c of list) { if ('focus' in c) { c.navigate(url); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
+});

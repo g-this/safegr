@@ -108,6 +108,12 @@ jobs:
           VIBER_TOKEN: ${{ secrets.VIBER_TOKEN }}
           VIBER_FROM: ${{ secrets.VIBER_FROM }}
         run: python worker/post_channels.py
+      - name: Web push notifications
+        if: ${{ !cancelled() }}
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+        run: python worker/push_send.py
       - name: Check collector health (emails you on failure)
         if: ${{ !cancelled() }}
         run: python worker/check_health.py

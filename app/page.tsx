@@ -6,6 +6,7 @@ import AllergyBar from '@/components/AllergyBar';
 import BeachCard from '@/components/BeachCard';
 import Filters from '@/components/Filters';
 import InstallBanner from '@/components/InstallBanner';
+import PushButton from '@/components/PushButton';
 import T from '@/components/T';
 import { pickAd } from '@/lib/ads';
 import { getAlerts, getBeaches, getLastUpdate, getSourceRuns, getSubcategories, getUrgent } from '@/lib/db';
@@ -75,6 +76,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       )}
 
       {tab === 'health' && <AllergyBar />}
+
+      {tab === 'hazard' && (
+        <>
+          <PushButton />
+          <p className="hint"><a href="https://www.deddie.gr" target="_blank" rel="noopener noreferrer">Διακοπές ρεύματος: ΔΕΔΔΗΕ</a></p>
+        </>
+      )}
 
       {tab === 'cyber' && (
         <div className="beach-card">

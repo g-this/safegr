@@ -1,2 +1,5 @@
 /** Cloudflare Web Analytics token (cookie-free). Leave empty to switch analytics off. Find it in Cloudflare → Analytics & Logs → Web Analytics → your site → Manage site. */
 export const CF_BEACON_TOKEN = '';
+
+/** Public VAPID key for web-push notifications (made with `npx web-push generate-vapid-keys`). Leave empty to hide the notification button. */
+export const VAPID_PUBLIC_KEY = '';
