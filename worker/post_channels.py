@@ -44,7 +44,7 @@ def link_for(r):
 def tag_for(r):
     """Category tag line, e.g. «🔐 #Κυβερνοασφάλεια #Ελλάδα»."""
     if r["domain_type"] == "hazard":
-        tag = "🚨 #Έκτακτα #Σεισμός"
+        tag = "🚨 #Έκτακτα " + ("#Σεισμός" if r.get("subcategory_el") == "Σεισμοί" else "#Καιρός")
     elif r["domain_type"] == "water":
         tag = "💧 #Νερό"
     elif r["category_el"] == "Κυβερνοασφάλεια":

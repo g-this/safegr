@@ -9,6 +9,7 @@ const LABELS: Record<string, string> = {
   efet: 'ΕΦΕΤ (ανακλήσεις)',
   rasff: 'EU RASFF (εισαγόμενα τρόφιμα)',
   quakes: 'Σεισμοί (USGS)',
+  civil: 'Πολιτική Προστασία (καιρός)',
   water: 'Νερό (ΔΕΥΑ / ΕΥΔΑΠ / ΕΥΑΘ)',
   beaches: 'Παραλίες (bathingwaterprofiles.gr)',
   press: 'Δημοσιεύματα για ανακλήσεις (Google News)',
