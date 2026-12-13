@@ -6,12 +6,16 @@ Each channel is used only when its secrets exist, so nothing happens until you s
 Each alert is posted once per channel (table chan_posted). At most CHAN_MAX_POSTS per channel per run (default 10, most severe first).
 Greek items come first; at most CHAN_MAX_IMPORTS (default 3) imported ones per run; near-duplicate titles are skipped.
 Every post carries a picture: the official image_url if there is one, else our category card (public/cards, needs a deploy).
-Optional: CHAN_MIN_SEVERITY (default 1 = everything), CHAN_HOURS (default 24).
+Only alerts published TODAY (Athens time) are posted; older ones stay on the site. Optional: CHAN_MIN_SEVERITY (default 1 = everything),
+CHAN_HOURS (use the last N hours instead of today).
 Env: CF_ACCOUNT_ID, CF_API_TOKEN, D1_DATABASE_ID
 """
 import os
 import sys
 import time
+from datetime import datetime, timedelta, timezone
+from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -19,9 +23,22 @@ from common import UA, d1, generic_words, log, same_recall
 
 SITE = "https://asfales.gr"
 MIN_SEVERITY = int(os.getenv("CHAN_MIN_SEVERITY") or "1")
-HOURS = int(os.getenv("CHAN_HOURS") or "24")
+HOURS = int(os.getenv("CHAN_HOURS") or "0")  # 0 = only alerts published today (Athens time)
 NATIONWIDE = "Πανελλαδικά"
 MAX_IMPORTS = int(os.getenv("CHAN_MAX_IMPORTS") or "3")  # EU/imported items per channel per run, so Greek items are not buried
+
+
+def since_iso():
+    """Start of today in Athens (or now minus CHAN_HOURS), as the UTC ISO string used by published_at."""
+    if HOURS:
+        start = datetime.now(timezone.utc) - timedelta(hours=HOURS)
+    else:
+        start = datetime.now(ZoneInfo("Europe/Athens")).replace(hour=0, minute=0, second=0, microsecond=0)
+    return start.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def link_for(r):
+    return f"{SITE}/alert/{quote(str(r['id']), safe='')}"
 
 
 def tag_for(r):
@@ -47,7 +64,7 @@ def text_for(r):
     where = f"\n📍 Π.Ε. {r['nomos_el']}" if r["nomos_el"] and r["nomos_el"] != NATIONWIDE else ""
     return (f"{tag_for(r)} · {severity_for(r['severity'])}\n"
             f"⚠️ {r['title_el']}{where}\n\n"
-            f"Τι να κάνετε και επίσημη πηγή:\n{SITE}/alert/{r['id']}")
+            f"Τι να κάνετε και επίσημη πηγή:\n{link_for(r)}")
 
 
 def card_for(r):
@@ -72,7 +89,7 @@ def photo_of(r):
 
 
 def short_caption(r):
-    link = f"{SITE}/alert/{r['id']}"
+    link = link_for(r)
     emoji = tag_for(r).split(" ")[0]
     room = 118 - len(link) - len(emoji) - 3
     title = r["title_el"] if len(r["title_el"]) <= room else r["title_el"][:room - 1].rstrip() + "…"
@@ -115,9 +132,9 @@ def pick(name, limit):
     """Candidates for one channel: Greek first, no near-duplicates of recent posts or of each other, few imports."""
     rows = d1(
         "SELECT id, title_el, severity, domain_type, category_el, is_import_watchlist, nomos_el, image_url FROM alerts "
-        "WHERE severity >= ? AND published_at >= datetime('now', ?) "
+        "WHERE severity >= ? AND published_at >= ? "
         "AND id NOT IN (SELECT id FROM chan_posted WHERE channel = ?) "
-        "ORDER BY is_import_watchlist ASC, severity DESC, published_at DESC LIMIT 80", [MIN_SEVERITY, f"-{HOURS} hours", name])
+        "ORDER BY is_import_watchlist ASC, severity DESC, published_at DESC LIMIT 80", [MIN_SEVERITY, since_iso(), name])
     recent = [r["title_el"] for r in d1(
         "SELECT a.title_el FROM chan_posted c JOIN alerts a ON a.id = c.id "
         "WHERE c.channel = ? AND c.posted_at >= datetime('now', '-7 days')", [name])]
