@@ -115,12 +115,21 @@ def iso(dt):
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+GREEK_RE = re.compile(r"\b(Greece|Greek|Hellenic|Hellas|Ελλάδα|ελληνικ\w*)\b", re.I)
+
+
+def is_greek_breach(b):
+    """HIBP has no country field: a breach counts as Greek if its domain is .gr or its name/description says Greece/Greek."""
+    dom = str(b.get("Domain") or "").lower()
+    return dom.endswith(".gr") or bool(GREEK_RE.search(f"{b.get('Title') or ''} {clean(b.get('Description'))}"))
+
+
 def hibp_items(since, min_pwn):
     r = requests.get(HIBP_URL, headers=UA, timeout=40)
     r.raise_for_status()
     out = []
     for b in r.json():
-        if b.get("IsFabricated") or b.get("IsSpamList") or not b.get("IsVerified"):
+        if b.get("IsFabricated") or b.get("IsSpamList") or not b.get("IsVerified") or not is_greek_breach(b):
             continue
         added = str(b.get("AddedDate", ""))[:10]
         if not added or added < since[:10] or int(b.get("PwnCount") or 0) < min_pwn:
@@ -273,7 +282,7 @@ def main():
     known = {r["id"] for r in d1("SELECT id FROM alerts WHERE id LIKE 'cyber-%'")}
     known |= {r["id"] for r in d1("SELECT id FROM ingest_skips WHERE id LIKE 'cyber-%'")}
 
-    sources = [("HIBP", lambda: hibp_items(since, int(os.getenv("HIBP_MIN_PWN") or "1000000"))),
+    sources = [("HIBP", lambda: hibp_items(since, int(os.getenv("HIBP_MIN_PWN") or "1"))),
                ("CISA KEV", lambda: kev_items(since, int(os.getenv("KEV_MAX") or "3")))]
     sources += [(f"{f['name']} [{f['key']}]", (lambda f=f: feed_items(f, since))) for f in FEEDS]
     sources += [(f"{sp['name']} status", (lambda sp=sp: statuspage_items(sp))) for sp in STATUSPAGES]
