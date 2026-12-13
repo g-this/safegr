@@ -13,9 +13,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
-import requests
-
-from common import UA, QuotaExhausted, d1, gemini_json, insert, log
+from common import QuotaExhausted, d1, gemini_json, get_text, insert, log
 from taxonomy import NATIONWIDE
 
 FEED = "https://civilprotection.gov.gr/rss"
@@ -64,16 +62,15 @@ def when_of(s):
 def main():
     max_new = int(os.getenv("CIVIL_MAX_NEW") or "8")
     since = datetime.now(timezone.utc) - timedelta(days=int(os.getenv("CIVIL_DAYS") or "3"))
-    r = requests.get(FEED, headers=UA, timeout=30)
-    r.raise_for_status()
+    text = get_text(FEED, timeout=30)  # falls back to our relay if GitHub's servers are blocked
     try:
-        recs = items(r.content)
+        recs = items(text.encode("utf-8"))
     except ET.ParseError:
-        log(f"FAILED: not an RSS feed, starts with: {r.text[:120]!r}")
+        log(f"FAILED: not an RSS feed, starts with: {text[:120]!r}")
         sys.exit(1)
     log(f"Civil Protection feed: {len(recs)} items")
     if not recs:
-        log(f"FAILED: no <item> elements, starts with: {r.text[:120]!r}")
+        log(f"FAILED: no <item> elements, starts with: {text[:120]!r}")
         sys.exit(1)
 
     known = {x["id"] for x in d1("SELECT id FROM alerts WHERE id LIKE 'civil-%'")}
