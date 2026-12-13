@@ -20,7 +20,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const sp = await searchParams;
   const one = (k: string) => { const v = sp[k]; return (Array.isArray(v) ? v[0] : v) ?? ''; };
 
-  const tab: Tab = ['water', 'health', 'cyber'].includes(one('tab')) ? (one('tab') as Tab) : 'product';
+  const tab: Tab = ['water', 'health', 'cyber', 'hazard'].includes(one('tab')) ? (one('tab') as Tab) : 'product';
   const domain = tab === 'water' ? 'water' : 'product';
   const nomos = tab === 'water' && NOMOI.some((n) => n.el === one('nomos')) ? one('nomos') : '';
   const cat = TAXONOMY.some((c) => c.domain === domain && c.el === one('cat')) ? one('cat') : '';
@@ -34,7 +34,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const unfiltered = !nomos && !cat && !sub && !q && limit === PAGE;
   const [{ alerts, hasMore: moreAlerts }, subsRaw, urgent, lastUpdate, beachRes] = await Promise.all([
     beachMode ? Promise.resolve({ alerts: [], hasMore: false }) : getAlerts({ tab, scope, nomos, category: cat, subcategory: sub, q, limit }),
-    tab === 'water' || tab === 'health' || tab === 'cyber' || cat ? getSubcategories(tab, cat || undefined) : Promise.resolve([]),
+    tab === 'water' || tab === 'health' || tab === 'cyber' || tab === 'hazard' || cat ? getSubcategories(tab, cat || undefined) : Promise.resolve([]),
     unfiltered ? getUrgent(tab, 3, scope) : Promise.resolve([]),
     getLastUpdate(),
     beachMode ? getBeaches({ nomos, q, limit }) : Promise.resolve({ beaches: [], hasMore: false, total: 0 }),
@@ -122,7 +122,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
           )}
         </>
       ) : alerts.length === 0 ? (
-        <p className="empty"><T k={tab === 'water' && !nomos && !cat && !sub && !q ? 'waterEmpty' : tab === 'cyber' ? 'cyberEmpty' : 'empty'} /></p>
+        <p className="empty"><T k={tab === 'water' && !nomos && !cat && !sub && !q ? 'waterEmpty' : tab === 'cyber' ? 'cyberEmpty' : tab === 'hazard' ? 'hazardEmpty' : 'empty'} /></p>
       ) : (
         <ul className="list">
           {alerts.map((a, i) => (

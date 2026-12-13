@@ -82,6 +82,9 @@ jobs:
       - name: EU Safety Gate (non-food, Europe)
         if: ${{ !cancelled() }}
         run: python worker/ingest_safetygate.py
+      - name: Earthquakes (USGS)
+        if: ${{ !cancelled() }}
+        run: python worker/ingest_quakes.py
       - name: Cyber incidents (breaches, scams, vulnerabilities)
         if: ${{ !cancelled() }}
         env:

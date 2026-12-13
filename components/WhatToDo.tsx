@@ -180,7 +180,19 @@ const WATER: Plan = {
   ],
 };
 
+const QUAKE: Plan = {
+  title: ['Τι να κάνεις', 'What to do'],
+  steps: [
+    ['Αν νιώσεις σεισμό: Σκύψε, Κάλυψε το κεφάλι και Κράτησε (κάτω από γερό τραπέζι ή δίπλα σε εσωτερικό τοίχο), μακριά από τζάμια και ράφια.', 'If you feel a quake: Drop, Cover and Hold On (under a sturdy table or by an inside wall), away from windows and shelves.'],
+    ['Μετά τον σεισμό μην χρησιμοποιείς ασανσέρ. Αν μυρίζεις γκάζι, κλείσε τον διακόπτη και βγες έξω.', 'After the quake do not use lifts. If you smell gas, shut it off and go outside.'],
+    ['Περίμενε μετασεισμούς. Ενημερώσου από το 112, την Πολιτική Προστασία και το Γεωδυναμικό Ινστιτούτο.', 'Expect aftershocks. Follow 112, Civil Protection and the Geodynamic Institute.'],
+    ['Στην παραλία, αν ο σεισμός είναι ισχυρός και μακρόσυρτος, απομακρύνσου από την ακτή προς υψηλότερο σημείο, χωρίς να περιμένεις προειδοποίηση.', 'On the coast, if the quake is strong and long, move to higher ground right away without waiting for a warning.'],
+  ],
+  more: { href: 'https://civilprotection.gov.gr/', label: ['Οδηγίες Πολιτικής Προστασίας', 'Civil Protection guidance'] },
+};
+
 export function planFor(a: Alert): Plan {
+  if (a.domain_type === 'hazard') return QUAKE;
   if (a.category_el === CYBER_CATEGORY) {
     if (a.subcategory_el === 'Διακοπές υπηρεσιών') return OUTAGE;
     // a hold applies while the incident is fresh; later, the source may have a newer update

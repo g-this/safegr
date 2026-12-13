@@ -43,7 +43,9 @@ def link_for(r):
 
 def tag_for(r):
     """Category tag line, e.g. «🔐 #Κυβερνοασφάλεια #Ελλάδα»."""
-    if r["domain_type"] == "water":
+    if r["domain_type"] == "hazard":
+        tag = "🚨 #Έκτακτα #Σεισμός"
+    elif r["domain_type"] == "water":
         tag = "💧 #Νερό"
     elif r["category_el"] == "Κυβερνοασφάλεια":
         tag = "🔐 #Κυβερνοασφάλεια " + ("#Παγκόσμια" if r["is_import_watchlist"] else "#Ελλάδα")
@@ -69,7 +71,9 @@ def text_for(r):
 
 def card_for(r):
     """Our own category card (public/cards/*.jpg), used when the alert has no official image."""
-    if r["domain_type"] == "water":
+    if r["domain_type"] == "hazard":
+        k = "hazard"
+    elif r["domain_type"] == "water":
         k = "water"
     elif r["category_el"] == "Κυβερνοασφάλεια":
         k = "cyberworld" if r["is_import_watchlist"] else "cyber"

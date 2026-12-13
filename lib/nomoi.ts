@@ -114,6 +114,14 @@ export const TAXONOMY: Category[] = [
     ],
   },
   {
+    el: 'Έκτακτα', en: 'Emergencies', domain: 'hazard', icon: '🚨',
+    subs: [
+      { el: 'Σεισμοί', en: 'Earthquakes' },
+      { el: 'Καιρός & Πλημμύρες', en: 'Weather & Floods' },
+      { el: 'Διακοπές ρεύματος', en: 'Power cuts' },
+    ],
+  },
+  {
     el: 'Ποιότητα Νερού', en: 'Water Quality', domain: 'water', icon: '💧',
     subs: [
       { el: 'Μικροβιολογικό Νερού', en: 'Microbiological' },
@@ -126,9 +134,10 @@ export const TAXONOMY: Category[] = [
 export const iconFor = (categoryEl: string, domain: string) =>
   TAXONOMY.find((c) => c.el === categoryEl)?.icon ?? (domain === 'water' ? '💧' : '📦');
 
-export type Tab = "product" | "import" | "water" | "health" | "cyber";
+export type Tab = "product" | "import" | "water" | "health" | "cyber" | "hazard";
 export const HEALTH_CATEGORY = 'Φάρμακα & Ιατροτεχνολογικά';
 export const CYBER_CATEGORY = 'Κυβερνοασφάλεια';
+export const HAZARD_CATEGORY = 'Έκτακτα';
 
 /** Sub-category of the water tab backed by the beaches table instead of alerts. */
 export const BEACH_SUB = { el: 'Παραλίες', en: 'Beaches' };

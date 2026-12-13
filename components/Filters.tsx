@@ -14,7 +14,7 @@ export default function Filters({ subs, ...state }: Props) {
   const [text, setText] = useState(state.q);
 
   const nomoi = useMemo(() => [...NOMOI].sort((a, b) => a[lang].localeCompare(b[lang], lang)), [lang]);
-  const cats = TAXONOMY.filter((c) => c.domain === (state.tab === 'water' ? 'water' : 'product') && (state.tab === 'health' ? c.el === HEALTH_CATEGORY : state.tab === 'cyber' ? c.el === CYBER_CATEGORY : c.el !== HEALTH_CATEGORY && c.el !== CYBER_CATEGORY));
+  const cats = TAXONOMY.filter((c) => c.domain === (state.tab === 'water' ? 'water' : state.tab === 'hazard' ? 'hazard' : 'product') && (state.tab === 'health' ? c.el === HEALTH_CATEGORY : state.tab === 'cyber' ? c.el === CYBER_CATEGORY : c.el !== HEALTH_CATEGORY && c.el !== CYBER_CATEGORY));
 
   const go = (patch: Partial<State>) => {
     const next = { ...state, ...patch };
@@ -29,8 +29,8 @@ export default function Filters({ subs, ...state }: Props) {
 
   return (
     <section className="filters">
-      {state.tab === 'import' || state.tab === 'health' ? (
-        <p className="hint">{t(state.tab === 'health' ? 'healthNote' : 'importsNote')}</p>
+      {state.tab === 'import' || state.tab === 'health' || state.tab === 'hazard' ? (
+        <p className="hint">{t(state.tab === 'health' ? 'healthNote' : state.tab === 'hazard' ? 'hazardNote' : 'importsNote')}</p>
       ) : state.tab === 'product' || state.tab === 'cyber' ? (
         <>
           <div className="pills pills-scope" role="group" aria-label={t(state.tab === 'cyber' ? 'tabCyber' : 'tabProducts')}>

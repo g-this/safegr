@@ -9,7 +9,7 @@ export interface Alert {
   source_agency: string;
   source_url: string;
   published_at: string;
-  domain_type: 'product' | 'water';
+  domain_type: 'product' | 'water' | 'hazard';
   category_el: string;
   category_en: string;
   subcategory_el: string;
@@ -45,6 +45,7 @@ const db = () => getCloudflareContext().env.DB;
 /** WHERE fragments for a tab: products = Greek recalls, import = EU/international alerts, water = water advisories. */
 function tabWhere(tab: Tab): { where: string[]; args: (string | number)[] } {
   if (tab === 'water') return { where: ["domain_type = 'water'", "published_at >= date('now', '-30 days')"], args: [] };
+  if (tab === 'hazard') return { where: ["domain_type = 'hazard'", "published_at >= date('now', '-7 days')"], args: [] };
   if (tab === 'health') return { where: ["domain_type = 'product'", 'category_el = ?'], args: [HEALTH_CATEGORY] };
   if (tab === 'cyber') return { where: ["domain_type = 'product'", 'category_el = ?'], args: [CYBER_CATEGORY] };
   if (tab === 'import') return { where: ["domain_type = 'product'", 'is_import_watchlist = 1', 'category_el != ?', 'category_el != ?'], args: [HEALTH_CATEGORY, CYBER_CATEGORY] };
@@ -196,7 +197,7 @@ export async function getAlertsByBarcode(code: string): Promise<Alert[]> {
 /** Serious alerts (severity 4-5) of the last 30 days: Greek ones (imports=false) or European/import ones (imports=true). */
 export async function getHighAlerts(imports: boolean, limit = 40): Promise<Alert[]> {
   const { results } = await db()
-    .prepare("SELECT * FROM alerts WHERE severity >= 4 AND is_import_watchlist = ? AND category_el != ? AND published_at >= date('now', '-30 days') ORDER BY published_at DESC, severity DESC, id DESC LIMIT ?")
+    .prepare("SELECT * FROM alerts WHERE severity >= 4 AND domain_type != 'hazard' AND is_import_watchlist = ? AND category_el != ? AND published_at >= date('now', '-30 days') ORDER BY published_at DESC, severity DESC, id DESC LIMIT ?")
     .bind(imports ? 1 : 0, CYBER_CATEGORY, limit)
     .all<Alert>();
   return results;
