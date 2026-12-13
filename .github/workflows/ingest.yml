@@ -85,9 +85,9 @@ jobs:
       - name: Earthquakes (USGS)
         if: ${{ !cancelled() }}
         run: python worker/ingest_quakes.py
-      - name: Weather warnings (EMY / MeteoAlarm)
+      - name: Civil Protection weather warnings
         if: ${{ !cancelled() }}
-        run: python worker/ingest_meteoalarm.py
+        run: python worker/ingest_civil.py
       - name: Cyber incidents (breaches, scams, vulnerabilities)
         if: ${{ !cancelled() }}
         env:
