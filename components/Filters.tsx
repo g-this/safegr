@@ -53,11 +53,13 @@ export default function Filters({ subs, ...state }: Props) {
         </>
       )}
 
+      {state.tab !== 'hazard' && (
       <form className="search" role="search" onSubmit={submit}>
         <input type="search" aria-label={t('searchLabel')} placeholder={t(state.tab === 'water' && state.sub === 'Παραλίες' ? 'searchBeach' : 'searchPlaceholder')}
           value={text} onChange={(e) => setText(e.target.value)} maxLength={80} />
         <button type="submit" className="btn">{t('searchBtn')}</button>
       </form>
+      )}
 
       {cats.length > 1 && (
         <div className="pills" role="group" aria-label={t('categories')}>
