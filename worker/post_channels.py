@@ -26,7 +26,7 @@ MIN_SEVERITY = int(os.getenv("CHAN_MIN_SEVERITY") or "1")
 HOURS = int(os.getenv("CHAN_HOURS") or "0")  # 0 = only alerts published today (Athens time)
 NATIONWIDE = "Πανελλαδικά"
 IMPORT_MIN_SEVERITY = int(os.getenv("CHAN_IMPORT_MIN_SEVERITY") or "4")
-VIBER_ALL = os.getenv("VIBER_ALL") == "1"  # set to 1 to restore Viber posting of imports and picture-less items
+VIBER_ALL = os.getenv("VIBER_ALL") == "1"  # set to 1 to restore Viber posting of EU imports
 MAX_IMPORTS = int(os.getenv("CHAN_MAX_IMPORTS") or "2")  # EU/imported items per channel per run, so Greek items are not buried
 
 
@@ -136,11 +136,6 @@ def send_viber(token, sender, r):
     return ok, f"HTTP {resp.status_code} {resp.text[:200]}"
 
 
-def has_official_image(r):
-    u = str(r.get("image_url") or "")
-    return u.startswith("https://") and len(u) < 500
-
-
 def pick(name, limit):
     """Candidates for one channel: Greek first, no near-duplicates of recent posts or of each other, few imports."""
     rows = d1(
@@ -160,8 +155,8 @@ def pick(name, limit):
         if any(same_recall(t, x, generic) for x in recent + [c["title_el"] for c in chosen]):
             log(f"{name}: skip near-duplicate {r['id']}: {t[:60]}")
             continue
-        if name == "viber" and (r["is_import_watchlist"] or not has_official_image(r)) and not VIBER_ALL:
-            continue  # Viber: only items we publish on the site (Greek, not EU imports) that have an official picture
+        if name == "viber" and r["is_import_watchlist"] and not VIBER_ALL:
+            continue  # Viber: only items we publish on the site (Greek, not EU imports); no official picture -> category card
         if r["domain_type"] == "hazard" and r["severity"] < 2:
             continue  # small quakes (below M4.5) stay on the site only
         if r["is_import_watchlist"] and r["domain_type"] != "water":
