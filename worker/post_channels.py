@@ -4,7 +4,7 @@ Each channel is used only when its secrets exist, so nothing happens until you s
   Telegram: TG_BOT_TOKEN (from @BotFather) and TG_CHAT_ID (e.g. @asfales_gr, the bot must be an admin of the channel)
   Viber:    VIBER_TOKEN (channel info screen -> Developer Tools) and VIBER_FROM (channel super admin id)
 Each alert is posted once per channel (table chan_posted). At most CHAN_MAX_POSTS per channel per run (default 10, most severe first).
-Greek items come first; at most CHAN_MAX_IMPORTS (default 3) imported ones per run; near-duplicate titles are skipped.
+Greek items come first; imported ones only when severity >= CHAN_IMPORT_MIN_SEVERITY (default 4), at most CHAN_MAX_IMPORTS (default 2) per run; near-duplicate titles are skipped.
 Every post carries a picture: the official image_url if there is one, else our category card (public/cards, needs a deploy).
 Only alerts published TODAY (Athens time) are posted; older ones stay on the site. Optional: CHAN_MIN_SEVERITY (default 1 = everything),
 CHAN_HOURS (use the last N hours instead of today).
@@ -25,7 +25,8 @@ SITE = "https://asfales.gr"
 MIN_SEVERITY = int(os.getenv("CHAN_MIN_SEVERITY") or "1")
 HOURS = int(os.getenv("CHAN_HOURS") or "0")  # 0 = only alerts published today (Athens time)
 NATIONWIDE = "Πανελλαδικά"
-MAX_IMPORTS = int(os.getenv("CHAN_MAX_IMPORTS") or "3")  # EU/imported items per channel per run, so Greek items are not buried
+IMPORT_MIN_SEVERITY = int(os.getenv("CHAN_IMPORT_MIN_SEVERITY") or "4")
+MAX_IMPORTS = int(os.getenv("CHAN_MAX_IMPORTS") or "2")  # EU/imported items per channel per run, so Greek items are not buried
 
 
 def since_iso():
@@ -154,7 +155,7 @@ def pick(name, limit):
             log(f"{name}: skip near-duplicate {r['id']}: {t[:60]}")
             continue
         if r["is_import_watchlist"] and r["domain_type"] != "water":
-            if imports >= MAX_IMPORTS:
+            if r["severity"] < IMPORT_MIN_SEVERITY or imports >= MAX_IMPORTS:
                 continue
             imports += 1
         chosen.append(r)
