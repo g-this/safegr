@@ -144,7 +144,7 @@ def has_official_image(r):
 def pick(name, limit):
     """Candidates for one channel: Greek first, no near-duplicates of recent posts or of each other, few imports."""
     rows = d1(
-        "SELECT id, title_el, severity, domain_type, category_el, subcategory_el, is_import_watchlist, nomos_el, image_url FROM alerts "
+        "SELECT id, title_el, severity, domain_type, category_el, subcategory_el, is_import_watchlist, nomos_el, image_url, published_at FROM alerts "
         "WHERE severity >= ? AND published_at >= ? "
         "AND id NOT IN (SELECT id FROM chan_posted WHERE channel = ?) "
         "ORDER BY is_import_watchlist ASC, severity DESC, published_at DESC LIMIT 80", [MIN_SEVERITY, since_iso(), name])
@@ -169,6 +169,8 @@ def pick(name, limit):
                 continue
             imports += 1
         chosen.append(r)
+    if os.getenv("CHAN_ONLY"):  # backfill: oldest first so the channel reads in order
+        chosen.sort(key=lambda r: r["published_at"])
     return chosen
 
 
@@ -180,6 +182,9 @@ def main():
     v_token, v_from = os.getenv("VIBER_TOKEN", "").strip(), os.getenv("VIBER_FROM", "").strip()
     if v_token and v_from:
         channels.append(("viber", lambda r: send_viber(v_token, v_from, r)))
+    only = os.getenv("CHAN_ONLY", "").strip()
+    if only:
+        channels = [c for c in channels if c[0] == only]
     if not channels:
         log("Channel posting skipped: no TG_BOT_TOKEN/TG_CHAT_ID or VIBER_TOKEN/VIBER_FROM set.")
         return

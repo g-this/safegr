@@ -1,0 +1,44 @@
+name: Viber backfill (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Post alerts published in the last N days"
+        default: "30"
+      max_posts:
+        description: "Max posts in this run"
+        default: "50"
+      reset:
+        description: "Forget what was already posted to Viber (type yes after deleting the old posts)"
+        default: "no"
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r worker/requirements.txt
+      - name: Hours from days
+        env:
+          DAYS: ${{ inputs.days }}
+        run: echo "CHAN_HOURS=$((DAYS * 24))" >> "$GITHUB_ENV"
+      - name: Reset Viber post log
+        if: ${{ inputs.reset == 'yes' }}
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+        working-directory: worker
+        run: python -c "from common import d1; d1(\"DELETE FROM chan_posted WHERE channel = 'viber'\")"
+      - name: Post to Viber only
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+          VIBER_TOKEN: ${{ secrets.VIBER_TOKEN }}
+          VIBER_FROM: ${{ secrets.VIBER_FROM }}
+          CHAN_ONLY: viber
+          CHAN_MAX_POSTS: ${{ inputs.max_posts }}
+        run: python worker/post_channels.py
