@@ -1,6 +1,6 @@
 export interface Named { el: string; en: string }
 export interface Category extends Named {
-  domain: 'product' | 'water';
+  domain: 'product' | 'water' | 'hazard';
   icon: string;
   subs: Named[];
 }
