@@ -81,10 +81,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       {tab === 'health' && <AllergyBar />}
 
       {tab === 'hazard' && (
-        <>
-          <PushButton />
-          <p className="hint"><a href="https://www.deddie.gr" target="_blank" rel="noopener noreferrer">Διακοπές ρεύματος: ΔΕΔΔΗΕ</a></p>
-        </>
+        <PushButton />
       )}
 
       {tab === 'cyber' && (
