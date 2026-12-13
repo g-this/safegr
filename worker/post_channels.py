@@ -135,7 +135,7 @@ def send_viber(token, sender, r):
 def pick(name, limit):
     """Candidates for one channel: Greek first, no near-duplicates of recent posts or of each other, few imports."""
     rows = d1(
-        "SELECT id, title_el, severity, domain_type, category_el, is_import_watchlist, nomos_el, image_url FROM alerts "
+        "SELECT id, title_el, severity, domain_type, category_el, subcategory_el, is_import_watchlist, nomos_el, image_url FROM alerts "
         "WHERE severity >= ? AND published_at >= ? "
         "AND id NOT IN (SELECT id FROM chan_posted WHERE channel = ?) "
         "ORDER BY is_import_watchlist ASC, severity DESC, published_at DESC LIMIT 80", [MIN_SEVERITY, since_iso(), name])
