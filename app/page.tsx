@@ -7,6 +7,7 @@ import BeachCard from '@/components/BeachCard';
 import Filters from '@/components/Filters';
 import InstallBanner from '@/components/InstallBanner';
 import PushButton from '@/components/PushButton';
+import BreachCheck from '@/components/BreachCheck';
 import T from '@/components/T';
 import { pickAd } from '@/lib/ads';
 import { getAlerts, getBeaches, getLastUpdate, getSourceRuns, getSubcategories, getUrgent } from '@/lib/db';
@@ -87,6 +88,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       {tab === 'cyber' && (
         <div className="beach-card">
           <p><Link href="/guide#cyber"><T k="cyberGuide" /></Link></p>
+          <BreachCheck />
           <p><a href="https://haveibeenpwned.com" target="_blank" rel="noopener noreferrer"><T k="cyberCheck" /></a></p>
           <p><a href="https://haveibeenpwned.com/OptOut" target="_blank" rel="noopener noreferrer"><T k="cyberOptOut" /></a></p>
           <p><T k="cyberAlt" /> <a href="https://xposedornot.com" target="_blank" rel="noopener noreferrer">XposedOrNot</a> · <a href="https://monitor.mozilla.org" target="_blank" rel="noopener noreferrer">Mozilla Monitor</a></p>
