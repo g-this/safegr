@@ -18,6 +18,7 @@ const NAV: { id: string; href: string; icon: string; label: Key }[] = [
   { id: 'water', href: '/?tab=water', icon: '💧', label: 'tabWater' },
   { id: 'cyber', href: '/?tab=cyber', icon: '🔐', label: 'tabCyber' },
   { id: 'hazard', href: '/?tab=hazard', icon: '🚨', label: 'tabHazard' },
+  { id: '72', href: '/72-ores', icon: '🎒', label: 'tab72' },
 ];
 
 function OfflineBar() {
@@ -42,7 +43,7 @@ function TopNav() {
   const { t } = useLang();
   const path = usePathname();
   const tab = useSearchParams()?.get('tab') ?? 'product';
-  const active = path === '/' ? (tab === 'import' ? 'product' : tab) : '';
+  const active = path === '/' ? (tab === 'import' ? 'product' : tab) : path.startsWith('/72-ores') ? '72' : '';
   return (
     <nav className="nav-bar" aria-label="Main">
       <div className="nav">

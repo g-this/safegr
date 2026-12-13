@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/allergens` },
     { url: `${SITE_URL}/sources` },
     { url: `${SITE_URL}/guide` },
+    { url: `${SITE_URL}/72-ores` },
     { url: `${SITE_URL}/check` },
     { url: `${SITE_URL}/stats` },
     { url: `${SITE_URL}/perioxi` },
