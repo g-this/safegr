@@ -19,8 +19,8 @@ export default function BreachCheck() {
       const r = await fetch(`https://api.xposedornot.com/v1/check-email/${encodeURIComponent(v)}`);
       if (r.status === 404) { setState('clean'); return; }
       if (!r.ok) throw new Error(String(r.status));
-      const j = await r.json();
-      const list: string[] = (j.breaches ?? []).flat().filter((x: unknown) => typeof x === 'string');
+      const j = (await r.json()) as { breaches?: unknown[] };
+      const list = ((j.breaches ?? []).flat() as unknown[]).filter((x): x is string => typeof x === 'string');
       setNames(list);
       setState(list.length ? 'found' : 'clean');
     } catch { setState('error'); }
