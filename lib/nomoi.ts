@@ -134,10 +134,12 @@ export const TAXONOMY: Category[] = [
 export const iconFor = (categoryEl: string, domain: string) =>
   TAXONOMY.find((c) => c.el === categoryEl)?.icon ?? (domain === 'water' ? '💧' : '📦');
 
-export type Tab = "product" | "import" | "water" | "health" | "cyber" | "hazard";
+export type Tab = "product" | "import" | "water" | "health" | "cyber" | "hazard" | "service";
 export const HEALTH_CATEGORY = 'Φάρμακα & Ιατροτεχνολογικά';
 export const CYBER_CATEGORY = 'Κυβερνοασφάλεια';
 export const HAZARD_CATEGORY = 'Έκτακτα';
+/** Outages of well-known online services live in the cyber category but have their own tab. */
+export const OUTAGE_SUB = 'Διακοπές υπηρεσιών';
 
 /** Sub-category of the water tab backed by the beaches table instead of alerts. */
 export const BEACH_SUB = { el: 'Παραλίες', en: 'Beaches' };

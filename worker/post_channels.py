@@ -47,6 +47,8 @@ def tag_for(r):
         tag = "🚨 #Έκτακτα " + ("#Σεισμός" if r.get("subcategory_el") == "Σεισμοί" else "#Καιρός")
     elif r["domain_type"] == "water":
         tag = "💧 #Νερό"
+    elif r["category_el"] == "Κυβερνοασφάλεια" and r.get("subcategory_el") == "Διακοπές υπηρεσιών":
+        tag = "📡 #Υπηρεσίες " + ("#Παγκόσμια" if r["is_import_watchlist"] else "#Ελλάδα")
     elif r["category_el"] == "Κυβερνοασφάλεια":
         tag = "🔐 #Κυβερνοασφάλεια " + ("#Παγκόσμια" if r["is_import_watchlist"] else "#Ελλάδα")
     elif r["category_el"] == "Φάρμακα & Ιατροτεχνολογικά":

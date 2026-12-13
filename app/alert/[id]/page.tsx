@@ -48,7 +48,7 @@ export default async function AlertPage({ params }: Params) {
   if (!a) notFound();
   const reviewed = await isReviewed(a.id);
 
-  const tab = a.domain_type === 'hazard' ? 'hazard' : a.domain_type === 'water' ? 'water' : a.category_el === HEALTH_CATEGORY ? 'health' : a.category_el === CYBER_CATEGORY ? 'cyber' : a.is_import_watchlist ? 'import' : 'product';
+  const tab = a.domain_type === 'hazard' ? 'hazard' : a.domain_type === 'water' ? 'water' : a.category_el === HEALTH_CATEGORY ? 'health' : a.category_el === CYBER_CATEGORY ? (a.subcategory_el === 'Διακοπές υπηρεσιών' ? 'service' : 'cyber') : a.is_import_watchlist ? 'import' : 'product';
 
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',

@@ -17,6 +17,7 @@ const NAV: { id: string; href: string; icon: string; label: Key }[] = [
   { id: 'health', href: '/?tab=health', icon: '💊', label: 'tabHealth' },
   { id: 'water', href: '/?tab=water', icon: '💧', label: 'tabWater' },
   { id: 'cyber', href: '/?tab=cyber', icon: '🔐', label: 'tabCyber' },
+  { id: 'service', href: '/?tab=service', icon: '📡', label: 'tabService' },
   { id: 'hazard', href: '/?tab=hazard', icon: '🚨', label: 'tabHazard' },
 ];
 

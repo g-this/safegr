@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { NATIONWIDE } from './i18n';
-import { CYBER_CATEGORY, HEALTH_CATEGORY, type Tab } from './nomoi';
+import { CYBER_CATEGORY, HEALTH_CATEGORY, OUTAGE_SUB, type Tab } from './nomoi';
 
 export interface Alert {
   id: string;
@@ -47,7 +47,8 @@ function tabWhere(tab: Tab): { where: string[]; args: (string | number)[] } {
   if (tab === 'water') return { where: ["domain_type = 'water'", "published_at >= date('now', '-30 days')"], args: [] };
   if (tab === 'hazard') return { where: ["domain_type = 'hazard'", "published_at >= date('now', '-7 days')"], args: [] };
   if (tab === 'health') return { where: ["domain_type = 'product'", 'category_el = ?'], args: [HEALTH_CATEGORY] };
-  if (tab === 'cyber') return { where: ["domain_type = 'product'", 'category_el = ?'], args: [CYBER_CATEGORY] };
+  if (tab === 'cyber') return { where: ["domain_type = 'product'", 'category_el = ?', 'subcategory_el != ?'], args: [CYBER_CATEGORY, OUTAGE_SUB] };
+  if (tab === 'service') return { where: ["domain_type = 'product'", 'category_el = ?', 'subcategory_el = ?', "published_at >= date('now', '-14 days')"], args: [CYBER_CATEGORY, OUTAGE_SUB] };
   if (tab === 'import') return { where: ["domain_type = 'product'", 'is_import_watchlist = 1', 'category_el != ?', 'category_el != ?'], args: [HEALTH_CATEGORY, CYBER_CATEGORY] };
   // products: Greek and European/imported recalls together; the scope filter narrows them
   return { where: ["domain_type = 'product'", 'category_el != ?', 'category_el != ?'], args: [HEALTH_CATEGORY, CYBER_CATEGORY] };

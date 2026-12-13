@@ -66,7 +66,17 @@ def entries(xml_text):
 
 def main():
     max_new = int(os.getenv("METEO_MAX_NEW") or "8")
-    text = get_text(FEED, timeout=30)
+    text = None
+    for attempt in range(3):  # the MeteoAlarm server sometimes drops connections or answers 500
+        try:
+            text = get_text(FEED, timeout=30)
+            break
+        except Exception as e:
+            log(f"MeteoAlarm feed attempt {attempt + 1}/3 failed: {type(e).__name__}")
+            time.sleep(15)
+    if text is None:
+        log("MeteoAlarm feed unavailable; trying again on the next run (not treated as a failure)")
+        return
     try:
         recs = entries(text.encode("utf-8"))
     except ET.ParseError:

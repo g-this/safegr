@@ -7,6 +7,7 @@ import BeachCard from '@/components/BeachCard';
 import Filters from '@/components/Filters';
 import InstallBanner from '@/components/InstallBanner';
 import PushButton from '@/components/PushButton';
+import PasswordCheck from '@/components/PasswordCheck';
 import T from '@/components/T';
 import { pickAd } from '@/lib/ads';
 import { getAlerts, getBeaches, getLastUpdate, getSourceRuns, getSubcategories, getUrgent } from '@/lib/db';
@@ -21,7 +22,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const sp = await searchParams;
   const one = (k: string) => { const v = sp[k]; return (Array.isArray(v) ? v[0] : v) ?? ''; };
 
-  const tab: Tab = ['water', 'health', 'cyber', 'hazard'].includes(one('tab')) ? (one('tab') as Tab) : 'product';
+  const tab: Tab = ['water', 'health', 'cyber', 'hazard', 'service'].includes(one('tab')) ? (one('tab') as Tab) : 'product';
   const domain = tab === 'water' ? 'water' : 'product';
   const nomos = tab === 'water' && NOMOI.some((n) => n.el === one('nomos')) ? one('nomos') : '';
   const cat = TAXONOMY.some((c) => c.domain === domain && c.el === one('cat')) ? one('cat') : '';
@@ -84,6 +85,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         </>
       )}
 
+      {tab === 'cyber' && <PasswordCheck />}
+
       {tab === 'cyber' && (
         <div className="beach-card">
           <p><Link href="/guide#cyber"><T k="cyberGuide" /></Link></p>
@@ -130,7 +133,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
           )}
         </>
       ) : alerts.length === 0 ? (
-        <p className="empty"><T k={tab === 'water' && !nomos && !cat && !sub && !q ? 'waterEmpty' : tab === 'cyber' ? 'cyberEmpty' : tab === 'hazard' ? 'hazardEmpty' : 'empty'} /></p>
+        <p className="empty"><T k={tab === 'water' && !nomos && !cat && !sub && !q ? 'waterEmpty' : tab === 'cyber' ? 'cyberEmpty' : tab === 'hazard' ? 'hazardEmpty' : tab === 'service' ? 'serviceEmpty' : 'empty'} /></p>
       ) : (
         <ul className="list">
           {alerts.map((a, i) => (
