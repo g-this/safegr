@@ -42,7 +42,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   ]);
   const beachRun = beachMode && beachRes.total === 0 ? (await getSourceRuns()).find((r) => r.source === 'beaches') ?? null : null;
   const haveBeaches = tab === 'water' ? (beachMode ? beachRes.total > 0 : (await getBeaches({ limit: 1 })).total > 0) : false;
-  const subs = tab === 'water' && (haveBeaches || beachMode) ? [...subsRaw.filter((s) => s.el !== BEACH_SUB.el), BEACH_SUB] : subsRaw;
+  const OUTAGES = { el: 'Διακοπές υπηρεσιών', en: 'Service outages' };
+  const subs = tab === 'water' && (haveBeaches || beachMode) ? [...subsRaw.filter((s) => s.el !== BEACH_SUB.el), BEACH_SUB]
+    : tab === 'cyber' && !cat && !subsRaw.some((s) => s.el === OUTAGES.el) ? [...subsRaw, OUTAGES] // the outages filter is always offered, even when empty
+    : subsRaw;
   const hasMore = beachMode ? beachRes.hasMore : moreAlerts;
   // created_at is stored either as 'YYYY-MM-DD HH:MM:SS' (older rows) or 'YYYY-MM-DDTHH:MM:SSZ'
   const lastDate = lastUpdate ? new Date(lastUpdate.endsWith('Z') ? lastUpdate : lastUpdate.replace(' ', 'T') + 'Z') : null;
