@@ -154,6 +154,8 @@ def pick(name, limit):
         if any(same_recall(t, x, generic) for x in recent + [c["title_el"] for c in chosen]):
             log(f"{name}: skip near-duplicate {r['id']}: {t[:60]}")
             continue
+        if r["domain_type"] == "hazard" and r["severity"] < 2:
+            continue  # small quakes (below M4.5) stay on the site only
         if r["is_import_watchlist"] and r["domain_type"] != "water":
             if r["severity"] < IMPORT_MIN_SEVERITY or imports >= MAX_IMPORTS:
                 continue
