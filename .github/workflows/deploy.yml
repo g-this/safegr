@@ -1,0 +1,35 @@
+name: Deploy site
+
+# Publishes the site to Cloudflare whenever the website code on main changes.
+# A failing build stops here and nothing is published. Collector/worker-only changes do not redeploy.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "worker/**"
+      - "**/*.md"
+      - "docs/**"
+      - ".github/workflows/ingest.yml"
+      - ".github/workflows/beaches.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build and deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: npm run deploy
