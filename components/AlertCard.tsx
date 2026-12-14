@@ -41,9 +41,11 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
   return (
     <article className="card" data-allergen={hit.length > 0 ? '1' : undefined} style={{ '--sev': sev.bg } as CSSProperties}>
       <div className="badges">
-        <span className="sev" style={{ background: sev.bg, color: sev.fg }}>
-          <b>{a.severity}/5</b> {t(sev.key)}
-        </span>
+        {a.subcategory_el !== 'Σεισμοί' && (
+          <span className="sev" style={{ background: sev.bg, color: sev.fg }}>
+            <b>{a.severity}/5</b> {t(sev.key)}
+          </span>
+        )}
         {a.is_import_watchlist ? <span className="tag tag-import">{t('importWatch')}</span> : null}
         {withdrawn ? <span className="tag tag-withdrawn">{t('withdrawn')}</span> : null}
         {(a.cyber_status === 'hold' || a.cyber_status === 'ongoing') && (

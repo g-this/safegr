@@ -14,7 +14,8 @@ from datetime import datetime, timedelta, timezone
 import requests
 
 from common import UA, d1, insert, log
-from taxonomy import NATIONWIDE
+from taxonomy import NATIONWIDE, NOMOI
+from quake_places import nearest
 
 API = "https://earthquake.usgs.gov/fdsnws/event/1/query"
 EMSC_API = "https://www.seismicportal.eu/fdsnws/event/1/query"
@@ -52,7 +53,7 @@ def fetch_emsc(min_mag, start):
         out.append({
             "id": f"quake-{p.get('unid') or f.get('id')}", "ref": str(p.get("unid") or f.get("id")), "mag": float(p["mag"]),
             "place_en": f"{region.title()} ({pos})" if pos else region.title(), "place_el": f"{name_el} ({pos})" if pos else name_el,
-            "region": region, "when": datetime.fromisoformat(t), "agency": "EMSC-CSEM SeismicPortal",
+            "region": region, "lat": p.get("lat"), "lon": p.get("lon"), "when": datetime.fromisoformat(t), "agency": "EMSC-CSEM SeismicPortal",
             "url": EMSC_EVENT + str(p.get("source_id")) if p.get("source_id") else NOA,
         })
     return out
@@ -72,7 +73,7 @@ def fetch_usgs(min_mag, start):
         place = p.get("place") or ""
         out.append({
             "id": f"quake-{f.get('id')}", "ref": str(f.get("id")), "mag": float(p["mag"]), "place_en": place, "place_el": place,
-            "region": place, "when": datetime.fromtimestamp(p["time"] / 1000, timezone.utc), "agency": "USGS", "url": p.get("url") or NOA,
+            "region": place, "lat": (f.get("geometry") or {}).get("coordinates", [None, None])[1], "lon": (f.get("geometry") or {}).get("coordinates", [None, None])[0], "when": datetime.fromtimestamp(p["time"] / 1000, timezone.utc), "agency": "USGS", "url": p.get("url") or NOA,
         })
     return out
 
@@ -96,8 +97,15 @@ def main():
             continue
         credit_el = "Δεδομένα: EMSC-CSEM SeismicPortal (CC BY 4.0). " if src == "EMSC" else ""
         credit_en = "Data: EMSC-CSEM SeismicPortal (CC BY 4.0). " if src == "EMSC" else ""
-        title_el = f"Σεισμός {mag:.1f} Ρίχτερ: {ev['place_el']}"
-        title_en = f"Earthquake M{mag:.1f}: {ev['place_en']}"
+        near = nearest(ev["lat"], ev["lon"]) if ev.get("lat") is not None and ev.get("lon") is not None else None
+        if near:
+            town_el, town_en, nomos, _km = near
+            label_el, label_en = f"Περιοχή {town_el}, ν. {nomos}", f"Near {town_en}, {NOMOI[nomos]}"
+        else:
+            nomos = NATIONWIDE
+            label_el, label_en = re.sub(r" \(.*\)$", "", ev["place_el"]), re.sub(r" \(.*\)$", "", ev["place_en"])
+        title_el = f"Σεισμός {mag:.1f} Ρίχτερ: {label_el}"
+        title_en = f"Earthquake M{mag:.1f}: {label_en}"
         abstract_el = (f"Σεισμός μεγέθους {mag:.1f} καταγράφηκε στις {when.strftime('%d/%m/%Y %H:%M')} UTC "
                        f"({ev['place_el']}). Τα στοιχεία είναι αρχικά και μπορεί να αναθεωρηθούν. {credit_el}"
                        "Επίσημη πηγή για την Ελλάδα: Γεωδυναμικό Ινστιτούτο Εθνικού Αστεροσκοπείου Αθηνών.")
@@ -109,7 +117,7 @@ def main():
             "source_url": ev["url"],
             "published_at": when.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "domain_type": "hazard", "category_el": "Έκτακτα", "category_en": "Emergencies",
-            "subcategory_el": "Σεισμοί", "subcategory_en": "Earthquakes", "nomos_el": NATIONWIDE,
+            "subcategory_el": "Σεισμοί", "subcategory_en": "Earthquakes", "nomos_el": nomos,
             "origin_country_el": "Ελλάδα", "is_import_watchlist": 0,
             "brand_name": f"M{mag:.1f}", "product_ref": ev["place_en"][:120], "severity": severity(mag),
             "title_el": title_el, "title_en": title_en, "abstract_el": abstract_el, "abstract_en": abstract_en,
