@@ -157,8 +157,6 @@ def pick(name, limit):
             continue
         if name == "viber" and r["is_import_watchlist"] and not VIBER_ALL:
             continue  # Viber: only items we publish on the site (Greek, not EU imports); no official picture -> category card
-        if r["domain_type"] == "hazard" and r["severity"] < 2:
-            continue  # small quakes (below M4.5) stay on the site only
         if r["is_import_watchlist"] and r["domain_type"] != "water":
             if r["severity"] < IMPORT_MIN_SEVERITY or imports >= MAX_IMPORTS:
                 continue

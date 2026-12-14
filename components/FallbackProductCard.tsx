@@ -8,6 +8,7 @@ import type { Alert } from '@/lib/db';
 export default function FallbackProductCard({ alert: a }: { alert: Alert }) {
   const { t, lang } = useLang();
   const cyber = a.category_el === CYBER_CATEGORY;
+  const quake = a.subcategory_el === 'Σεισμοί';
   return (
     <div className="fallback">
       <div className="fb-head">
@@ -19,7 +20,7 @@ export default function FallbackProductCard({ alert: a }: { alert: Alert }) {
         <span className="fb-icon" aria-hidden="true">{iconFor(a.category_el, a.domain_type)}</span>
       </div>
       {hasValue(a.brand_name) && <p className="fb-brand">{a.brand_name}</p>}
-      {hasValue(a.product_ref) && <p className="fb-ref"><span>{cyber ? (lang === 'en' ? 'Affected' : 'Επηρεάζει') : t('productInfo')}</span>{a.product_ref}</p>}
+      {hasValue(a.product_ref) && <p className="fb-ref"><span>{cyber ? (lang === 'en' ? 'Affected' : 'Επηρεάζει') : quake ? (lang === 'en' ? 'Earthquake details' : 'Στοιχεία σεισμού') : t('productInfo')}</span>{a.product_ref}</p>}
     </div>
   );
 }

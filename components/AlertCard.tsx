@@ -85,7 +85,7 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
       {image && (
         <>
           {hasValue(a.brand_name) && <p className="brand">{a.brand_name}</p>}
-          {hasValue(a.product_ref) && <p className="ref"><span>{t('productInfo')}</span>{a.product_ref}</p>}
+          {hasValue(a.product_ref) && <p className="ref"><span>{a.subcategory_el === 'Σεισμοί' ? (en ? 'Earthquake details' : 'Στοιχεία σεισμού') : t('productInfo')}</span>{a.product_ref}</p>}
         </>
       )}
 

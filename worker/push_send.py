@@ -31,7 +31,7 @@ def main():
     min_sev = int(os.getenv("PUSH_MIN_SEVERITY") or "4")
     rows = d1(
         "SELECT id, title_el, severity, nomos_el FROM alerts WHERE published_at >= ? AND is_import_watchlist = 0 "
-        "AND (severity >= ? OR (domain_type = 'hazard' AND severity >= 2)) AND id NOT IN (SELECT id FROM chan_posted WHERE channel = 'push') "
+        "AND (severity >= ? OR domain_type = 'hazard') AND id NOT IN (SELECT id FROM chan_posted WHERE channel = 'push') "
         "ORDER BY severity DESC, published_at DESC LIMIT ?", [since_iso(), min_sev, int(os.getenv("PUSH_MAX") or "5")])
     sent = dead = 0
     claims = {"sub": os.getenv("VAPID_SUBJECT") or "mailto:info@asfales.gr"}

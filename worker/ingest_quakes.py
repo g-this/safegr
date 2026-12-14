@@ -31,7 +31,10 @@ def severity(m):
 REGION_EL = {
     "GREECE": "Ελλάδα", "SOUTHERN GREECE": "Νότια Ελλάδα", "CRETE, GREECE": "Κρήτη", "CENTRAL MEDITERRANEAN SEA": "Κεντρική Μεσόγειος",
     "AEGEAN SEA": "Αιγαίο", "IONIAN SEA": "Ιόνιο", "DODECANESE ISLANDS, GREECE": "Δωδεκάνησα", "NORTHERN GREECE": "Βόρεια Ελλάδα",
-    "GREECE-ALBANIA BORDER REGION": "Σύνορα Ελλάδας-Αλβανίας", "CENTRAL GREECE": "Κεντρική Ελλάδα", "EASTERN MEDITERRANEAN SEA": "Ανατολική Μεσόγειος",
+    "GREECE-ALBANIA BORDER REGION": "Σύνορα Ελλάδας-Αλβανίας", "GREECE-BULGARIA BORDER REGION": "Σύνορα Ελλάδας-Βουλγαρίας",
+    "GREECE-MACEDONIA REGION": "Σύνορα Ελλάδας-Βόρειας Μακεδονίας", "CYCLADES ISLANDS, GREECE": "Κυκλάδες", "SOUTHERN GREECE": "Νότια Ελλάδα",
+    "MEDITERRANEAN SEA": "Μεσόγειος", "CRETE": "Κρήτη", "SEA OF CRETE": "Θάλασσα της Κρήτης", "NORTH AEGEAN SEA": "Βόρειο Αιγαίο",
+    "TURKEY-GREECE BORDER REGION": "Σύνορα Ελλάδας-Τουρκίας", "CENTRAL GREECE": "Κεντρική Ελλάδα", "EASTERN MEDITERRANEAN SEA": "Ανατολική Μεσόγειος",
 }
 
 
@@ -48,7 +51,7 @@ def fetch_emsc(min_mag, start):
             continue
         t = re.sub(r"\.\d+", "", p["time"]).replace("Z", "+00:00")
         region = (p.get("flynn_region") or "").upper()
-        name_el = REGION_EL.get(region, region.title())
+        name_el = REGION_EL.get(region, "Ευρύτερη περιοχή Ελλάδας")
         pos = f"{p.get('lat'):.2f}°N {p.get('lon'):.2f}°E" if p.get("lat") is not None and p.get("lon") is not None else ""
         out.append({
             "id": f"quake-{p.get('unid') or f.get('id')}", "ref": str(p.get("unid") or f.get("id")), "mag": float(p["mag"]),
@@ -104,6 +107,7 @@ def main():
         else:
             nomos = NATIONWIDE
             label_el, label_en = re.sub(r" \(.*\)$", "", ev["place_el"]), re.sub(r" \(.*\)$", "", ev["place_en"])
+        pos = f"{ev['lat']:.2f}°N {ev['lon']:.2f}°E" if ev.get("lat") is not None and ev.get("lon") is not None else ""
         title_el = f"Σεισμός {mag:.1f} Ρίχτερ: {label_el}"
         title_en = f"Earthquake M{mag:.1f}: {label_en}"
         abstract_el = (f"Σεισμός μεγέθους {mag:.1f} καταγράφηκε στις {when.strftime('%d/%m/%Y %H:%M')} UTC "
@@ -119,7 +123,7 @@ def main():
             "domain_type": "hazard", "category_el": "Έκτακτα", "category_en": "Emergencies",
             "subcategory_el": "Σεισμοί", "subcategory_en": "Earthquakes", "nomos_el": nomos,
             "origin_country_el": "Ελλάδα", "is_import_watchlist": 0,
-            "brand_name": f"M{mag:.1f}", "product_ref": ev["place_en"][:120], "severity": severity(mag),
+            "brand_name": f"M{mag:.1f}", "product_ref": (f"{label_el} · {pos}" if pos else label_el)[:120], "severity": severity(mag),
             "title_el": title_el, "title_en": title_en, "abstract_el": abstract_el, "abstract_en": abstract_en,
             "image_url": None, "image_credit": None,
             "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
