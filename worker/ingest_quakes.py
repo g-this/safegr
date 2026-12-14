@@ -96,7 +96,7 @@ def main():
     done = 0
     for ev in events:
         mag, when, rid = ev["mag"], ev["when"], ev["id"]
-        if rid in known or OTHER.search(ev["region"]):
+        if OTHER.search(ev["region"]):
             continue
         credit_el = "Δεδομένα: EMSC-CSEM SeismicPortal (CC BY 4.0). " if src == "EMSC" else ""
         credit_en = "Data: EMSC-CSEM SeismicPortal (CC BY 4.0). " if src == "EMSC" else ""
@@ -116,6 +116,11 @@ def main():
         abstract_en = (f"An earthquake of magnitude {mag:.1f} was recorded at {when.strftime('%Y-%m-%d %H:%M')} UTC "
                        f"({ev['place_en']}). Figures are preliminary and may be revised. {credit_en}"
                        "Official source for Greece: Geodynamic Institute of the National Observatory of Athens.")
+        refs = (f"{label_el} · {pos}" if pos else label_el)[:120]
+        if rid in known:  # already stored: refresh the wording (Greek place, nomos) without re-creating it
+            d1("UPDATE alerts SET title_el = ?, title_en = ?, abstract_el = ?, abstract_en = ?, nomos_el = ?, product_ref = ? WHERE id = ?",
+               [title_el, title_en, abstract_el, abstract_en, nomos, refs, rid])
+            continue
         insert({
             "id": rid, "reference_code": ev["ref"], "source_agency": ev["agency"],
             "source_url": ev["url"],
