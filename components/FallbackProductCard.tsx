@@ -1,7 +1,7 @@
 'use client';
 import { useLang } from './LangProvider';
 import { CYBER_CATEGORY, iconFor } from '@/lib/nomoi';
-import { hasValue } from '@/lib/safe';
+import { hasValue, quakeRef } from '@/lib/safe';
 import type { Alert } from '@/lib/db';
 
 /** Branded Safety Card: used when no official authority image exists. Never uses retail photos or AI mockups. */
@@ -20,7 +20,7 @@ export default function FallbackProductCard({ alert: a }: { alert: Alert }) {
         <span className="fb-icon" aria-hidden="true">{iconFor(a.category_el, a.domain_type)}</span>
       </div>
       {hasValue(a.brand_name) && <p className="fb-brand">{a.brand_name}</p>}
-      {hasValue(a.product_ref) && <p className="fb-ref"><span>{cyber ? (lang === 'en' ? 'Affected' : 'Επηρεάζει') : quake ? (lang === 'en' ? 'Earthquake details' : 'Στοιχεία σεισμού') : t('productInfo')}</span>{a.product_ref}</p>}
+      {hasValue(a.product_ref) && <p className="fb-ref"><span>{cyber ? (lang === 'en' ? 'Affected' : 'Επηρεάζει') : quake ? (lang === 'en' ? 'Earthquake details' : 'Στοιχεία σεισμού') : t('productInfo')}</span>{quake ? quakeRef(a, lang === 'en') : a.product_ref}</p>}
     </div>
   );
 }
