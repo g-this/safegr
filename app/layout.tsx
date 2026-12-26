@@ -4,6 +4,8 @@ import { LangProvider } from '@/components/LangProvider';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import { SITE_URL } from '@/lib/i18n';
+import Track from '@/components/Track';
+import { Suspense } from 'react';
 import { CF_BEACON_TOKEN } from '@/lib/config';
 
 export const metadata: Metadata = {
@@ -52,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <a className="skip-link" href="#main-content">Μετάβαση στο περιεχόμενο / Skip to content</a>
         <LangProvider>
+          <Suspense fallback={null}><Track /></Suspense>
           <SiteHeader />
           <div id="main-content" tabIndex={-1}>{children}</div>
           <SiteFooter />

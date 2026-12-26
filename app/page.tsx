@@ -1,3 +1,4 @@
+import Sponsor from '@/components/Sponsor';
 import { Fragment } from 'react';
 import Link from 'next/link';
 import AdSlot from '@/components/AdSlot';
@@ -68,6 +69,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
     <main className="wrap">
       <h1 className="sr-only">asfales.gr: ανακλήσεις προϊόντων και ποιότητα νερού</h1>
       <InstallBanner />
+      <Sponsor />
       <Filters tab={tab} scope={scope} nomos={nomos} cat={cat} sub={sub} q={q} subs={subs} />
 
       {tab === 'product' && (

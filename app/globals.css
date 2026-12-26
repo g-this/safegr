@@ -253,3 +253,19 @@ html[data-allergy-only="1"] li:has(> article.card:not([data-allergen])) { displa
 .beach-table th, .beach-table td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; white-space: nowrap; }
 .beach-table th { background: var(--bg); }
 .beach-years { color: var(--muted); font-size: .9rem; }
+
+/* admin portal and sponsor box */
+.cp-form { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.cp-form input:not([type=checkbox]) { padding: 8px; border: 1px solid #8a9bb0; border-radius: 6px; min-width: 0; flex: 1 1 200px; font: inherit; }
+.cp-form button, .cp-link { padding: 8px 14px; border-radius: 6px; border: 1px solid #0F2942; background: #0F2942; color: #fff; font: inherit; cursor: pointer; }
+.cp-link { background: none; color: inherit; border: 0; text-decoration: underline; padding: 0; }
+.cp-grid label { flex: 1 1 100%; }
+.cp-cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.cp-cards li { border: 1px solid #8a9bb0; border-radius: 10px; padding: 10px; }
+.cp-cards b { display: block; font-size: 1.5rem; }
+.cp-bar { background: #0F2942; height: 8px; border-radius: 4px; }
+.cp-table { width: 100%; border-collapse: collapse; }
+.cp-table th, .cp-table td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #8a9bb0; }
+.cp-biz { border: 1px solid #8a9bb0; border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
+.sponsor { border: 1px dashed #8a9bb0; border-radius: 10px; padding: 8px 12px; margin: 12px 0; }
+.sponsor p { margin: 4px 0; }
