@@ -258,3 +258,53 @@ export async function getNomosWithAlerts(): Promise<{ nomos_el: string; last: st
     .all<{ nomos_el: string; last: string }>();
   return results;
 }
+
+const NAMED = "AND %c IS NOT NULL AND %c != '' AND %c NOT LIKE 'Δεν %' AND %c NOT LIKE 'Not %'";
+const named = (c: string) => NAMED.replaceAll('%c', c);
+
+/** Brands/companies with the most product recalls in the last 12 months. */
+export async function getBrandStats(limit = 60): Promise<{ name: string; n: number; last: string }[]> {
+  const { results } = await db()
+    .prepare(`SELECT brand_name AS name, COUNT(*) AS n, MAX(published_at) AS last FROM alerts
+      WHERE domain_type = 'product' AND published_at >= date('now', '-12 months') ${named('brand_name')}
+      GROUP BY brand_name ORDER BY n DESC, last DESC LIMIT ?`)
+    .bind(limit)
+    .all<{ name: string; n: number; last: string }>();
+  return results;
+}
+
+export async function getAlertsByBrand(brand: string, limit = 40): Promise<Alert[]> {
+  const { results } = await db()
+    .prepare("SELECT * FROM alerts WHERE domain_type = 'product' AND brand_name = ? ORDER BY published_at DESC, id DESC LIMIT ?")
+    .bind(brand, limit)
+    .all<Alert>();
+  return results;
+}
+
+/** Countries of origin with the most product recalls in the last 12 months. */
+export async function getOriginStats(limit = 40): Promise<{ name: string; n: number }[]> {
+  const { results } = await db()
+    .prepare(`SELECT origin_country_el AS name, COUNT(*) AS n FROM alerts
+      WHERE domain_type = 'product' AND published_at >= date('now', '-12 months') ${named('origin_country_el')}
+      GROUP BY origin_country_el ORDER BY n DESC LIMIT ?`)
+    .bind(limit)
+    .all<{ name: string; n: number }>();
+  return results;
+}
+
+export async function getAlertsByOrigin(country: string, limit = 40): Promise<Alert[]> {
+  const { results } = await db()
+    .prepare("SELECT * FROM alerts WHERE domain_type = 'product' AND origin_country_el = ? ORDER BY published_at DESC, id DESC LIMIT ?")
+    .bind(country, limit)
+    .all<Alert>();
+  return results;
+}
+
+/** Alert counts for one region by category, for the region comparison page. */
+export async function getRegionSummary(nomos: string): Promise<{ total: number; last30: number; byCategory: { el: string; n: number }[]; last: string | null }> {
+  const [t, c] = await Promise.all([
+    db().prepare("SELECT COUNT(*) AS total, SUM(published_at >= date('now', '-30 days')) AS last30, MAX(published_at) AS last FROM alerts WHERE nomos_el = ?").bind(nomos).first<{ total: number; last30: number | null; last: string | null }>(),
+    db().prepare('SELECT category_el AS el, COUNT(*) AS n FROM alerts WHERE nomos_el = ? GROUP BY category_el ORDER BY n DESC').bind(nomos).all<{ el: string; n: number }>(),
+  ]);
+  return { total: t?.total ?? 0, last30: t?.last30 ?? 0, last: t?.last ?? null, byCategory: c.results };
+}
