@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getNomosWithAlerts, getRecentAlertIds } from '@/lib/db';
 import { findNomos, nomosSlug } from '@/lib/nomoi';
 import { SITE_URL } from '@/lib/i18n';
+import { GUIDES } from '@/lib/guides';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +17,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/sources` },
     { url: `${SITE_URL}/guide` },
     { url: `${SITE_URL}/72-ores` },
+    { url: `${SITE_URL}/odigoi` },
+    { url: `${SITE_URL}/odigoi/kodikoi` },
+    ...GUIDES.map((g) => ({ url: `${SITE_URL}/odigoi/${g.slug}` })),
     { url: `${SITE_URL}/check` },
     { url: `${SITE_URL}/stats` },
     { url: `${SITE_URL}/perioxi` },
