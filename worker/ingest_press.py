@@ -27,6 +27,9 @@ FEEDS = [
      "url": gnews("ΕΦΕΤ ανάκληση when:3d")},
     {"key": "gn-recall", "name": "Google News", "hint": False, "cap": 6,
      "url": gnews('ανάκληση προϊόντος OR "ανακαλείται" OR "ανακαλεί" παρτίδες καταναλωτές when:3d')},
+    # supermarkets announce their own recalls (e.g. lidl-hellas.gr) before or without an ΕΦΕΤ notice
+    {"key": "gn-retail", "name": "Google News", "hint": False, "cap": 6,
+     "url": gnews('ανάκληση (Lidl OR ΑΒ OR Σκλαβενίτης OR Μασούτης OR "My market" OR Μετρό OR Γαλαξίας) προϊόν when:3d')},
 ]
 PLACEHOLDER = re.compile(r"\s*(δεν αναφέρεται|δείτε την πηγή)", re.I)
 RECALL_WORDS = re.compile(r"ανάκλη|ανακαλ|ανακλήθ|απόσυρ|ανακλ", re.I)
