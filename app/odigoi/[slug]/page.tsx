@@ -35,6 +35,11 @@ export default async function GuidePage({ params }: Params) {
           ) : (
             <ul className="plain-list">{s.items.map((i) => <li key={i}>{i}</li>)}</ul>
           )}
+          {s.links && (
+            <ul className="plain-list">
+              {s.links.map(([label, url]) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a></li>)}
+            </ul>
+          )}
         </section>
       ))}
       <p className="no-print"><PrintButton /></p>
