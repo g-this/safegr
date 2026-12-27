@@ -118,6 +118,7 @@ export const TAXONOMY: Category[] = [
     subs: [
       { el: 'Σεισμοί', en: 'Earthquakes' },
       { el: 'Καιρός & Πλημμύρες', en: 'Weather & Floods' },
+      { el: 'Ποιότητα Αέρα', en: 'Air Quality' },
     ],
   },
   {

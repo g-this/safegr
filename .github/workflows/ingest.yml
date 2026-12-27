@@ -88,6 +88,9 @@ jobs:
       - name: Weather warnings (EMY / MeteoAlarm)
         if: ${{ !cancelled() }}
         run: python worker/ingest_meteoalarm.py
+      - name: Air quality (Copernicus CAMS via Open-Meteo)
+        if: ${{ !cancelled() }}
+        run: python worker/ingest_air.py
       - name: Cyber incidents (breaches, scams, vulnerabilities)
         if: ${{ !cancelled() }}
         env:
