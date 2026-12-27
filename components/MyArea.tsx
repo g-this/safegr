@@ -34,7 +34,7 @@ export default function MyArea() {
           const q = new URLSearchParams({ tab: t, limit: '8' });
           if (nomos && (t === 'product' || t === 'water' || t === 'hazard')) q.set('nomos', nomos);
           const r = await fetch(`/api/alerts?${q}`);
-          const j = await r.json();
+          const j = (await r.json()) as { alerts?: Item[] };
           out[t] = Array.isArray(j.alerts) ? j.alerts : [];
         } catch { out[t] = []; }
       }));
