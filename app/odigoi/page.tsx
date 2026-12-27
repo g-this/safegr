@@ -19,6 +19,7 @@ export default function GuidesIndex() {
           <li key={g.slug}><Link href={`/odigoi/${g.slug}`}>{g.icon} {g.title}</Link></li>
         ))}
         <li><Link href="/odigoi/kodikoi">🔑 Έλεγχος ισχύος κωδικού (τοπικά)</Link></li>
+        <li><Link href="/i-periochi-mou">📍 Η περιοχή μου</Link></li>
         <li><Link href="/marka">🏷️ Ανακλήσεις ανά μάρκα και χώρα</Link></li>
         <li><Link href="/omada/moro">👶 Ανακλήσεις για μωρά και παιδιά</Link></li>
         <li><Link href="/omada/katoikidia">🐾 Ανακλήσεις για κατοικίδια</Link></li>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import AlertCard from '@/components/AlertCard';
-import { getAlertsByNomos } from '@/lib/db';
+import { getAlertsByNomos, getRegionSummary } from '@/lib/db';
 import { findNomosBySlug } from '@/lib/nomoi';
 
 export const dynamic = 'force-dynamic';
@@ -25,13 +25,20 @@ export default async function RegionPage({ params }: Params) {
   const { slug } = await params;
   const n = findNomosBySlug(slug);
   if (!n) notFound();
-  const alerts = await getAlertsByNomos(n.el, 30);
+  const [alerts, sum] = await Promise.all([getAlertsByNomos(n.el, 30), getRegionSummary(n.el)]);
 
   return (
     <main className="wrap">
       <p><Link href="/perioxi" className="back">←</Link></p>
       <h1>Ειδοποιήσεις ασφάλειας · Π.Ε. {n.el}</h1>
       <p>Πρόσφατες ειδοποιήσεις για την ποιότητα του νερού και τοπικές ανακλήσεις. Κάθε ειδοποίηση παραπέμπει στην επίσημη ανακοίνωση. Για πανελλαδικές ανακλήσεις δες την <Link href="/">αρχική σελίδα</Link>.</p>
+      {sum.total > 0 && (
+        <p className="extra-box">
+          <b>Σύνοψη:</b> {sum.last30} ειδοποιήσεις τις τελευταίες 30 ημέρες, {sum.total} συνολικά
+          {sum.byCategory.length > 0 && <> ({sum.byCategory.slice(0, 4).map((c) => `${c.el}: ${c.n}`).join(' · ')})</>}.{' '}
+          <Link href="/sygkrisi">Σύγκριση με άλλη περιοχή</Link>
+        </p>
+      )}
       {alerts.length === 0 ? (
         <p className="empty">Δεν υπάρχουν καταγεγραμμένες ειδοποιήσεις για αυτή την περιοχή αυτή τη στιγμή.</p>
       ) : (

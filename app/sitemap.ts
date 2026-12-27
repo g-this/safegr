@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/72-ores` },
     { url: `${SITE_URL}/odigoi` },
     { url: `${SITE_URL}/marka` },
+    { url: `${SITE_URL}/i-periochi-mou` },
     { url: `${SITE_URL}/omada/moro` },
     { url: `${SITE_URL}/omada/katoikidia` },
     { url: `${SITE_URL}/sygkrisi` },
