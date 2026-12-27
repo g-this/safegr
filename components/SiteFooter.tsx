@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useLang } from './LangProvider';
 
 export default function SiteFooter() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   return (
     <footer className="site-footer">
       <div className="wrap">
@@ -12,6 +12,7 @@ export default function SiteFooter() {
         <p>
           <a href="/api/alerts">API</a> · <a href="/feed.xml">RSS</a>
         </p>
+        <p>{lang === 'en' ? 'Created by ' : 'Δημιουργήθηκε από το '}<a href="https://argolix.gr" target="_blank" rel="noopener">argolix.gr</a></p>
         <p className="copyright">{t('copyright')}</p>
       </div>
     </footer>
