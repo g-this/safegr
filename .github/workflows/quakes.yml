@@ -1,0 +1,48 @@
+name: quakes
+
+# Near-real-time earthquake feed. This is NOT early warning: items appear minutes after the event, once EMSC/NOA publish them.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quakes
+  cancel-in-progress: false
+
+jobs:
+  quakes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+      QUAKE_DAYS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: worker/requirements.txt
+      - run: pip install -r worker/requirements.txt
+      - name: Earthquakes (EMSC, USGS fallback)
+        run: python worker/ingest_quakes.py
+      - name: Post serious alerts to Telegram and Viber
+        if: ${{ !cancelled() }}
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          VIBER_TOKEN: ${{ secrets.VIBER_TOKEN }}
+          VIBER_FROM: ${{ secrets.VIBER_FROM }}
+        run: python worker/post_channels.py
+      - name: Web push notifications
+        if: ${{ !cancelled() }}
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+        run: python worker/push_send.py
