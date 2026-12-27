@@ -13,6 +13,9 @@ import T from '@/components/T';
 import { pickAd } from '@/lib/ads';
 import { getAlerts, getBeaches, getLastUpdate, getSourceRuns, getSubcategories, getUrgent } from '@/lib/db';
 import { BEACH_SUB, NOMOI, TAXONOMY, type Tab } from '@/lib/nomoi';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 export const dynamic = 'force-dynamic';
 

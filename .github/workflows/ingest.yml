@@ -117,6 +117,17 @@ jobs:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
         run: python worker/push_send.py
+      - name: Tell Bing/Yandex about new alerts (IndexNow)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          KEY=41636ea3b28025375449e1f966c9b03c
+          SINCE=$(date -u -d '-5 hours' +%Y-%m-%dT%H:%M:%SZ)
+          URLS=$(curl -s https://asfales.gr/sitemap.xml | tr -d '\n' | grep -o '<url><loc>[^<]*</loc><lastmod>[^<]*' \
+            | sed 's#<url><loc>\([^<]*\)</loc><lastmod>#\1 #' | awk -v s="$SINCE" '$2 >= s {print $1}' | jq -R . | jq -s -c .)
+          if [ "$URLS" = "[]" ]; then echo "IndexNow: nothing new"; exit 0; fi
+          curl -s -o /dev/null -w "IndexNow HTTP %{http_code}\n" -X POST https://api.indexnow.org/indexnow -H 'content-type: application/json; charset=utf-8' \
+            -d "{\"host\":\"asfales.gr\",\"key\":\"$KEY\",\"keyLocation\":\"https://asfales.gr/$KEY.txt\",\"urlList\":$URLS}"
       - name: Check collector health (emails you on failure)
         if: ${{ !cancelled() }}
         run: python worker/check_health.py

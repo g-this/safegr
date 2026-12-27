@@ -30,6 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/perioxi` },
     { url: `${SITE_URL}/widget` },
     ...regions.flatMap((r) => { const n = findNomos(r.nomos_el); return n ? [{ url: `${SITE_URL}/perioxi/${nomosSlug(n)}`, lastModified: r.last }] : []; }),
-    ...rows.map((r) => ({ url: `${SITE_URL}/alert/${r.id}`, lastModified: r.published_at })),
+    // Ids that contain a URL (Safety Gate 'sg-https://…') don't resolve to a page yet: keep them out so Google isn't sent 404s.
+    ...rows.filter((r) => !r.id.includes('/')).map((r) => ({ url: `${SITE_URL}/alert/${r.id}`, lastModified: r.published_at })),
   ];
 }

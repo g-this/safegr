@@ -14,6 +14,9 @@ export const metadata: Metadata = {
   description: 'Επίσημες ανακλήσεις τροφίμων και προϊόντων και ειδοποιήσεις για την ποιότητα του νερού, στα ελληνικά, χωρίς διαφημιστική φασαρία.',
   applicationName: 'asfales.gr',
   alternates: { types: { 'application/rss+xml': '/feed.xml' } },
+  // No og:url/canonical here: pages set their own (a root canonical would be inherited by every page).
+  openGraph: { type: 'website', siteName: 'asfales.gr', locale: 'el_GR', images: [{ url: '/og-default.png' }] },
+  twitter: { card: 'summary_large_image' },
   appleWebApp: { capable: true, title: 'asfales.gr', statusBarStyle: 'default' },
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
