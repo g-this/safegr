@@ -1,5 +1,6 @@
 'use client';
 import { useMemo, useState, type FormEvent } from 'react';
+import PixelIcon from './PixelIcon';
 import { useRouter } from 'next/navigation';
 import { useLang } from './LangProvider';
 import { CYBER_CATEGORY, HEALTH_CATEGORY, NOMOI, TAXONOMY, type Named, type Tab } from '@/lib/nomoi';
@@ -66,7 +67,7 @@ export default function Filters({ subs, ...state }: Props) {
           <button type="button" aria-pressed={!state.cat} onClick={() => go({ cat: '', sub: '' })}>{t('all')}</button>
           {cats.map((c) => (
             <button key={c.el} type="button" className="icon-pill" aria-label={c[lang]} title={c[lang]} aria-pressed={state.cat === c.el} onClick={() => go({ cat: c.el, sub: '' })}>
-              <span aria-hidden="true">{c.icon}</span>
+              <span aria-hidden="true"><PixelIcon emoji={c.icon} /></span>
             </button>
           ))}
         </div>

@@ -462,3 +462,5 @@ body { font-family: var(--mono); font-size: .93rem; }
 [data-theme="dark"] .beach-card:not(.push-cta) { background: var(--card); }
 [data-theme="dark"] .card-quake { background: #000; border-color: var(--green); }
 [data-theme="dark"] .card-quake .btn { color: #0B0B1A; border-color: #fff; }
+.pills button.icon-pill { display: inline-flex; align-items: center; justify-content: center; }
+.fb-icon { color: var(--green); }

@@ -1,5 +1,6 @@
 'use client';
 import { useLang } from './LangProvider';
+import PixelIcon from './PixelIcon';
 import { CYBER_CATEGORY, iconFor } from '@/lib/nomoi';
 import { hasValue, quakeRef } from '@/lib/safe';
 import type { Alert } from '@/lib/db';
@@ -17,7 +18,7 @@ export default function FallbackProductCard({ alert: a }: { alert: Alert }) {
           <img src="/icon.svg" alt="" width={28} height={28} />
           asfales<span>.gr</span>
         </span>
-        <span className="fb-icon" aria-hidden="true">{iconFor(a.category_el, a.domain_type)}</span>
+        <span className="fb-icon" aria-hidden="true"><PixelIcon emoji={iconFor(a.category_el, a.domain_type)} size={40} /></span>
       </div>
       {hasValue(a.brand_name) && <p className="fb-brand">{a.brand_name}</p>}
       {hasValue(a.product_ref) && <p className="fb-ref"><span>{cyber ? (lang === 'en' ? 'Affected' : 'Επηρεάζει') : quake ? (lang === 'en' ? 'Earthquake details' : 'Στοιχεία σεισμού') : t('productInfo')}</span>{quake ? quakeRef(a, lang === 'en') : a.product_ref}</p>}
