@@ -504,3 +504,12 @@ main.wrap { padding-top: 12px; }
   .filters > .tabs { grid-column: 1 / -1; }
 }
 @media (min-width: 1100px) { .list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ===== pass 4: boxed page titles, visible tagline ===== */
+.brand-tag { display: block; font-size: .62rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-text { min-width: 0; }
+main.wrap > h1:not(.sr-only), main.wrap > .page-title, main.wrap > .prose > h1 {
+  display: block; margin: 0 0 14px; padding: 12px 14px; background: #fff; border: 3px solid var(--ink); box-shadow: var(--shadow);
+  font-family: var(--mono); font-weight: 800; font-size: clamp(1.15rem, 4.5vw, 1.7rem); line-height: 1.15; color: var(--red); text-transform: uppercase;
+}
+[data-theme="dark"] main.wrap > h1:not(.sr-only), [data-theme="dark"] main.wrap > .page-title, [data-theme="dark"] main.wrap > .prose > h1 { background: var(--card); border-color: #F2F1EC; color: #FF5A62; }

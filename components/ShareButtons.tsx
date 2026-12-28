@@ -23,8 +23,6 @@ export default function ShareButtons({ id, title, compact = false }: { id: strin
 
   return (
     <div className="share" role="group" aria-label={t('share')}>
-      <a className="btn btn-fb" target="_blank" rel="noopener noreferrer"
-        href={`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`}>Facebook</a>
       {!compact && (
         <>
           <a className="btn btn-wa" target="_blank" rel="noopener noreferrer"

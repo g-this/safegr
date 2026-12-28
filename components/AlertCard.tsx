@@ -97,7 +97,6 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
       )}
 
       <div className="actions">
-        {!full && <Link href={`/alert/${a.id}`} className="btn">{t('details')}</Link>}
         {a.domain_type !== 'water' || a.subcategory_el !== 'Παραλίες' ? <WhatToDo alert={a} /> : null}
         <ShareButtons id={a.id} title={title} compact={!full} />
       </div>

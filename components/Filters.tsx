@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo } from 'react';
 import PixelIcon, { PixText } from './PixelIcon';
 import { useRouter } from 'next/navigation';
 import { useLang } from './LangProvider';
@@ -12,7 +12,6 @@ type Props = State & { subs: Named[] };
 export default function Filters({ subs, ...state }: Props) {
   const router = useRouter();
   const { lang, t } = useLang();
-  const [text, setText] = useState(state.q);
 
   const nomoi = useMemo(() => [...NOMOI].sort((a, b) => a[lang].localeCompare(b[lang], lang)), [lang]);
   const cats = TAXONOMY.filter((c) => c.domain === (state.tab === 'water' ? 'water' : state.tab === 'hazard' ? 'hazard' : 'product') && (state.tab === 'health' ? c.el === HEALTH_CATEGORY : state.tab === 'cyber' ? c.el === CYBER_CATEGORY : c.el !== HEALTH_CATEGORY && c.el !== CYBER_CATEGORY));
@@ -25,8 +24,6 @@ export default function Filters({ subs, ...state }: Props) {
     const qs = p.toString();
     router.push(qs ? `/?${qs}` : '/', { scroll: false });
   };
-
-  const submit = (e: FormEvent) => { e.preventDefault(); go({ q: text.trim() }); };
 
   return (
     <section className="filters">
@@ -54,13 +51,6 @@ export default function Filters({ subs, ...state }: Props) {
         </>
       )}
 
-      {state.tab !== 'hazard' && (
-      <form className="search" role="search" onSubmit={submit}>
-        <input type="search" aria-label={t('searchLabel')} placeholder={t(state.tab === 'water' && state.sub === 'Παραλίες' ? 'searchBeach' : 'searchPlaceholder')}
-          value={text} onChange={(e) => setText(e.target.value)} maxLength={80} />
-        <button type="submit" className="btn">{t('searchBtn')}</button>
-      </form>
-      )}
 
       {cats.length > 1 && (
         <div className="pills" role="group" aria-label={t('categories')}>
