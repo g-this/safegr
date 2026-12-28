@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import PixelIcon from './PixelIcon';
 
 type Match = { id: string; url: string; title_el: string; severity: number };
 type Result = { code: string; matches: Match[] };
@@ -96,7 +97,7 @@ export default function CheckClient() {
   const Matches = ({ r }: { r: Result }) =>
     r.matches.length > 0 ? (
       <ul>
-        {r.matches.map((m) => <li key={m.id}>⚠️ <Link href={`/alert/${m.id}`}>{m.title_el}</Link></li>)}
+        {r.matches.map((m) => <li key={m.id}><PixelIcon emoji="⚠" size="1em" /> <Link href={`/alert/${m.id}`}>{m.title_el}</Link></li>)}
       </ul>
     ) : (
       <p>Δεν βρέθηκε ειδοποίηση με αυτόν τον κωδικό. Αυτό δεν σημαίνει ότι το προϊόν είναι ασφαλές: οι περισσότερες ανακλήσεις τροφίμων δεν αναφέρουν γραμμωτό κώδικα.{' '}

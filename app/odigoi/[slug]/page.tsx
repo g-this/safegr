@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PrintButton from '@/components/PrintButton';
 import { GUIDES, GUIDE_NOTE, guideBySlug } from '@/lib/guides';
+import PixelIcon, { PixText } from '@/components/PixelIcon';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -25,7 +26,7 @@ export default async function GuidePage({ params }: Params) {
   return (
     <main className="wrap">
       <p className="no-print"><Link href="/odigoi" className="back">← Οδηγοί</Link></p>
-      <h1>{g.icon} {g.title}</h1>
+      <h1><PixelIcon emoji={g.icon} size="1em" /> {g.title}</h1>
       <p>{g.lead}</p>
       {g.sections.map((s) => (
         <section key={s.h}>

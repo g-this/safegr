@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useLang } from './LangProvider';
 import { VAPID_PUBLIC_KEY } from '@/lib/config';
 import { NOMOI } from '@/lib/nomoi';
+import PixelIcon from './PixelIcon';
 
 const toKey = (b64: string) => {
   const pad = '='.repeat((4 - (b64.length % 4)) % 4);
@@ -58,7 +59,7 @@ export default function PushButton() {
   const sorted = [...NOMOI].sort((a, b) => a[lang].localeCompare(b[lang], lang));
   return (
     <aside className="beach-card push-cta" aria-label={en ? 'Notifications' : 'Ειδοποιήσεις'}>
-      <h2>🔔 {en ? 'Get notified' : 'Ειδοποιήσεις στο κινητό'}</h2>
+      <h2><PixelIcon emoji="🔔" size="1em" /> {en ? 'Get notified' : 'Ειδοποιήσεις στο κινητό'}</h2>
       {state === 'on' ? (
         <>
           <p>{en ? 'Notifications are on for serious alerts and emergencies.' : 'Οι ειδοποιήσεις είναι ενεργές για σοβαρά περιστατικά και έκτακτα φαινόμενα.'}</p>

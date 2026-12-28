@@ -3,6 +3,7 @@ import Link from 'next/link';
 import AllergenProfile, { type Candidate } from '@/components/AllergenProfile';
 import { getAlerts } from '@/lib/db';
 import { FOOD_CATEGORIES } from '@/lib/allergens';
+import PixelIcon, { PixText } from '@/components/PixelIcon';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export default async function AllergensPage() {
   return (
     <main className="wrap">
       <p><Link href="/" className="back">←</Link></p>
-      <h1>🥜 Προφίλ αλλεργιών / Allergy profile</h1>
+      <h1><PixText>🥜 Προφίλ αλλεργιών / Allergy profile</PixText></h1>
       <p>Επίλεξε τα αλλεργιογόνα σου. Οι ειδοποιήσεις που τα αναφέρουν θα σημαίνονται με ⚠ σε όλη την εφαρμογή. Χωρίς λογαριασμό: τα στοιχεία δεν φεύγουν από τη συσκευή σου.</p>
       <AllergenProfile candidates={candidates} />
     </main>

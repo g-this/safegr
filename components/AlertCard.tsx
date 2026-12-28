@@ -11,6 +11,7 @@ import { ALLERGENS, FOOD_CATEGORIES, loadAllergens, matchAllergens } from '@/lib
 import { findNomos } from '@/lib/nomoi';
 import { hasValue, quakeRef, safeUrl } from '@/lib/safe';
 import type { Alert } from '@/lib/db';
+import PixelIcon from './PixelIcon';
 
 export default function AlertCard({ alert: a, full = false }: { alert: Alert; full?: boolean }) {
   const { lang, t } = useLang();
@@ -55,7 +56,7 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
           <span className="tag tag-withdrawn">{en ? 'Press report, official notice pending' : 'Δημοσίευμα Τύπου, αναμένεται επίσημη ανακοίνωση'}</span>
         )}
         {hit.length > 0 && (
-          <span className="tag tag-allergen">⚠ {en ? 'Your allergens' : 'Τα αλλεργιογόνα σου'}: {hit.map((id) => ALLERGENS.find((x) => x.id === id)?.[en ? 'en' : 'el']).join(', ')}</span>
+          <span className="tag tag-allergen"><PixelIcon emoji="⚠" size="1em" /> {en ? 'Your allergens' : 'Τα αλλεργιογόνα σου'}: {hit.map((id) => ALLERGENS.find((x) => x.id === id)?.[en ? 'en' : 'el']).join(', ')}</span>
         )}
       </div>
 

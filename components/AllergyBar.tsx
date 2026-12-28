@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useLang } from './LangProvider';
 import { loadAllergens } from '@/lib/allergens';
+import PixelIcon from './PixelIcon';
 
 const KEY = 'asfales.allergyOnly';
 
@@ -37,7 +38,7 @@ export default function AllergyBar() {
   return (
     <div className="allergy-bar">
       <Link className="btn btn-ghost" href="/allergens">
-        🥜 {n > 0 ? (en ? `Allergies (${n})` : `Αλλεργίες (${n})`) : (en ? 'Set your allergies' : 'Ορισμός αλλεργιών')}
+        <PixelIcon emoji="🥜" size="1.1em" /> {n > 0 ? (en ? `Allergies (${n})` : `Αλλεργίες (${n})`) : (en ? 'Set your allergies' : 'Ορισμός αλλεργιών')}
       </Link>
       {n > 0 && (
         <label className="allergy-only">

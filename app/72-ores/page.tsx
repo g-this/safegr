@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { KIT_URL } from '@/lib/config';
+import PixelIcon, { PixText } from '@/components/PixelIcon';
 
 export const metadata: Metadata = {
   title: 'Τι να έχεις για 72 ώρες',
@@ -33,7 +34,7 @@ export default function SeventyTwoPage() {
   return (
     <main className="wrap">
       <p><Link href="/" className="back">←</Link></p>
-      <h1>🎒 Τι να έχει ο καθένας για 72 ώρες</h1>
+      <h1><PixText>🎒 Τι να έχει ο καθένας για 72 ώρες</PixText></h1>
       <p>Σε μια κρίση, π.χ. σεισμό, πλημμύρα, μπλακ άουτ ή διακοπή νερού, οι πρώτες τρεις ημέρες είναι οι δυσκολότερες, γιατί οι υπηρεσίες έκτακτης ανάγκης είναι πιεσμένες. Η Ευρωπαϊκή Επιτροπή συστήνει στα νοικοκυριά να μπορούν να αυτοσυντηρηθούν τουλάχιστον 72 ώρες.</p>
       <p><b>Δεν υπάρχει ένα ίδιο σακίδιο για όλους.</b> Προσάρμοσέ τη λίστα στις ανάγκες σου, στην περιοχή σου και στα άτομα του σπιτιού. Οι ποσότητες είναι ενδεικτικές.</p>
 

@@ -9,6 +9,7 @@ import { getAlertById, isReviewed } from '@/lib/db';
 import { SITE_URL } from '@/lib/i18n';
 import { CYBER_CATEGORY, HEALTH_CATEGORY } from '@/lib/nomoi';
 import { safeUrl } from '@/lib/safe';
+import PixelIcon from '@/components/PixelIcon';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,7 +68,7 @@ export default async function AlertPage({ params }: Params) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <p><Link href="/" className="back"><T k="back" /></Link></p>
       <AlertCard alert={a} full />
-      {reviewed && <p className="extra-note">✔ Ελέγχθηκε από άνθρωπο έναντι της επίσημης πηγής / Checked by a person against the official source</p>}
+      {reviewed && <p className="extra-note"><PixelIcon emoji="✔" size="1em" /> Ελέγχθηκε από άνθρωπο έναντι της επίσημης πηγής / Checked by a person against the official source</p>}
       <AdSlot ad={pickAd('bottom', tab, a.nomos_el)} />
     </main>
   );

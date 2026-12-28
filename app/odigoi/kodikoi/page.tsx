@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PasswordCheck from '@/components/PasswordCheck';
+import PixelIcon, { PixText } from '@/components/PixelIcon';
 
 export const metadata: Metadata = {
   title: 'Έλεγχος ισχύος κωδικού',
@@ -12,7 +13,7 @@ export default function PasswordPage() {
   return (
     <main className="wrap">
       <p><Link href="/odigoi" className="back">← Οδηγοί</Link></p>
-      <h1>🔑 Έλεγχος ισχύος κωδικού</h1>
+      <h1><PixText>🔑 Έλεγχος ισχύος κωδικού</PixText></h1>
       <p>Ο έλεγχος γίνεται μόνο στη συσκευή σου: ο κωδικός δεν αποστέλλεται και δεν αποθηκεύεται πουθενά. Παρ’ όλα αυτά, μην γράφεις εδώ τον κωδικό που χρησιμοποιείς πραγματικά, δοκίμασε ένα παρόμοιο.</p>
       <PasswordCheck />
       <h2>Συμβουλές</h2>

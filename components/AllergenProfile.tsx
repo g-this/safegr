@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useLang } from './LangProvider';
 import { ALLERGENS, STORAGE_KEY, loadAllergens, matchAllergens } from '@/lib/allergens';
+import PixelIcon from './PixelIcon';
 
 export interface Candidate { id: string; title: string; text: string; severity: number; date: string }
 
@@ -33,7 +34,7 @@ export default function AllergenProfile({ candidates }: { candidates: Candidate[
         {ALLERGENS.map((a) => (
           <label key={a.id} className={sel.includes(a.id) ? 'on' : ''}>
             <input type="checkbox" checked={sel.includes(a.id)} onChange={() => toggle(a.id)} />
-            <span aria-hidden="true">{a.icon}</span> {en ? a.en : a.el}
+            <span aria-hidden="true"><PixelIcon emoji={a.icon} size="1.2em" /></span> {en ? a.en : a.el}
           </label>
         ))}
       </fieldset>

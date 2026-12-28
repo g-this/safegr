@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState, type FormEvent } from 'react';
-import PixelIcon from './PixelIcon';
+import PixelIcon, { PixText } from './PixelIcon';
 import { useRouter } from 'next/navigation';
 import { useLang } from './LangProvider';
 import { CYBER_CATEGORY, HEALTH_CATEGORY, NOMOI, TAXONOMY, type Named, type Tab } from '@/lib/nomoi';
@@ -36,7 +36,7 @@ export default function Filters({ subs, ...state }: Props) {
         <>
           <div className="pills pills-scope" role="group" aria-label={t(state.tab === 'cyber' ? 'tabCyber' : 'tabProducts')}>
             {([['gr', 'scopeGr'], ['eu', state.tab === 'cyber' ? 'scopeWorld' : 'scopeEu']] as const).map(([v, k]) => (
-              <button key={v} type="button" aria-pressed={state.scope === v} onClick={() => go({ scope: v })}>{t(k)}</button>
+              <button key={v} type="button" aria-pressed={state.scope === v} onClick={() => go({ scope: v })}><PixText>{t(k)}</PixText></button>
             ))}
           </div>
           {state.tab === 'cyber' && <p className="hint">{t('cyberNote')}</p>}

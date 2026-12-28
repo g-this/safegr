@@ -4,6 +4,7 @@ import { useLang } from './LangProvider';
 import { SITE_URL } from '@/lib/i18n';
 import { CYBER_CATEGORY } from '@/lib/nomoi';
 import type { Alert } from '@/lib/db';
+import PixelIcon from './PixelIcon';
 
 /** Extra blocks on the full alert page: what to check, severity legend, print, copy-ready post text, report an error. */
 export default function AlertExtras({ alert: a }: { alert: Alert }) {
@@ -42,7 +43,7 @@ export default function AlertExtras({ alert: a }: { alert: Alert }) {
         {typed.length >= 3 && (
           <p role="status" className={lotHit ? 'lot-yes' : 'extra-note'}>
             {lotHit
-              ? (en ? '⚠ This number appears in the notice. Do not use the product.' : '⚠ Ο αριθμός εμφανίζεται στην ειδοποίηση. Μη χρησιμοποιήσεις το προϊόν.')
+              ? <><PixelIcon emoji="⚠" size="1em" /> {en ? 'This number appears in the notice. Do not use the product.' : 'Ο αριθμός εμφανίζεται στην ειδοποίηση. Μη χρησιμοποιήσεις το προϊόν.'}</>
               : (en ? 'Not found in our summary. This is not a guarantee: compare with the official notice, which may list more batches.' : 'Δεν βρέθηκε στην περίληψή μας. Δεν είναι εγγύηση: σύγκρινε με την επίσημη ανακοίνωση, που μπορεί να έχει περισσότερες παρτίδες.')}
           </p>
         )}
