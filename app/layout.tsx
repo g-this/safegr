@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { LangProvider } from '@/components/LangProvider';
 import SiteHeader from '@/components/SiteHeader';
@@ -7,6 +8,8 @@ import { SITE_URL } from '@/lib/i18n';
 import Track from '@/components/Track';
 import { Suspense } from 'react';
 import { CF_BEACON_TOKEN } from '@/lib/config';
+
+const mono = JetBrains_Mono({ subsets: ['latin', 'greek'], weight: ['400', '700', '800'], variable: '--font-mono', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -24,11 +27,11 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: '#0F2942', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: '#4A2FFF', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="el" suppressHydrationWarning>
+    <html lang="el" className={mono.variable} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

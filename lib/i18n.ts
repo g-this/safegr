@@ -3,6 +3,9 @@ export const SITE_URL = 'https://asfales.gr';
 export const NATIONWIDE = 'Πανελλαδικά';
 
 const el = {
+  heroKicker: '#Ανακλήσεις #Νερό #Έκτακτα',
+  heroTitle: 'ΑΣΦΑΛΕΙΑ ΣΤΗΝ ΕΛΛΑΔΑ',
+  heroText: 'Ανακλήσεις προϊόντων, νερό, υγεία, κυβερνοασφάλεια, σεισμοί και καιρός. Δωρεάν, χωρίς cookies.',
   tagline: 'Ανακλήσεις προϊόντων & ποιότητα νερού',
   tabProducts: 'Προϊόντα',
   tabWater: 'Νερό',
@@ -81,6 +84,9 @@ const el = {
 export type Key = keyof typeof el;
 
 const en: Record<Key, string> = {
+  heroKicker: '#Recalls #Water #Emergencies',
+  heroTitle: 'SAFETY IN GREECE',
+  heroText: 'Product recalls, water, health, cyber security, earthquakes and weather. Free, no cookies.',
   tagline: 'Product recalls & water quality',
   tabProducts: 'Products',
   tabWater: 'Water',

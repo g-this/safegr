@@ -71,6 +71,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   return (
     <main className="wrap">
       <h1 className="sr-only">asfales.gr: ανακλήσεις προϊόντων και ποιότητα νερού</h1>
+      {tab === 'product' && unfiltered && (
+        <section className="hero" aria-hidden="true">
+          <div className="hero-main">
+            <p className="hero-kicker"><T k="heroKicker" /></p>
+            <p className="hero-title"><T k="heroTitle" /></p>
+            <p className="hero-text"><T k="heroText" /></p>
+          </div>
+          <div className="hero-bar" />
+        </section>
+      )}
       <InstallBanner />
       <Sponsor />
       <Filters tab={tab} scope={scope} nomos={nomos} cat={cat} sub={sub} q={q} subs={subs} />
