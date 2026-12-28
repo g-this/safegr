@@ -464,3 +464,43 @@ body { font-family: var(--mono); font-size: .93rem; }
 [data-theme="dark"] .card-quake .btn { color: #0B0B1A; border-color: #fff; }
 .pills button.icon-pill { display: inline-flex; align-items: center; justify-content: center; }
 .fb-icon { color: var(--green); }
+
+/* ===== pass 3: compact, multi-column ===== */
+.wrap { max-width: 1120px; }
+.nav { max-width: 1120px; }
+main.wrap { padding-top: 12px; }
+.hero { margin-bottom: 12px; }
+.hero-main { padding: 12px 14px; }
+.hero-title { font-size: clamp(1.25rem, 5vw, 1.9rem); }
+.hero-text { margin-top: 6px; font-size: .85rem; }
+.filters { gap: 8px; margin-bottom: 12px; }
+.tabs button, .field select, .search input { min-height: 46px; }
+.list { gap: 12px; }
+.urgent { margin: 0 0 12px; padding: 10px 12px; }
+.urgent ul { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px; }
+.urgent li { padding: 6px 10px; }
+.ad { margin-top: 12px; }
+.card { padding: 12px; gap: 8px; }
+.card.compact .fallback { display: none; }
+.card.compact .media img { max-height: 150px; }
+.card.compact .card-title { font-size: 1.05rem; line-height: 1.25; }
+.card.compact .pubdate { margin: 0; }
+.card.compact .brand { font-size: 1rem; }
+.card.compact .ref { padding: 6px 10px; }
+.card.compact .actions .btn { min-height: 44px; padding: 6px 12px; font-size: .8rem; }
+.more-info { border-top: 3px solid var(--ink); padding-top: 4px; }
+.more-info summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-family: var(--mono); font-weight: 800; text-transform: uppercase; font-size: .85rem; list-style: none; }
+.more-info summary::-webkit-details-marker { display: none; }
+.more-info summary::before { content: "+ "; margin-right: 6px; color: var(--blue); }
+.more-info[open] summary::before { content: "− "; }
+.more-info .abstract { margin: 4px 0 10px; }
+.card-quake .more-info, [data-theme="dark"] .more-info { border-top-color: var(--green); }
+.card-quake .more-info summary::before { color: var(--green); }
+[data-theme="dark"] .more-info summary::before { color: var(--green); }
+@media (min-width: 820px) {
+  .list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .list > li:has(.ad) { grid-column: 1 / -1; }
+  .filters { grid-template-columns: 1fr 1fr; align-items: start; }
+  .filters > .tabs { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) { .list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

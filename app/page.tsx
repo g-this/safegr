@@ -81,6 +81,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
           <div className="hero-bar" />
         </section>
       )}
+      {urgent.length > 0 && (
+        <section className="urgent" aria-label="urgent">
+          <h2><T k="urgentTitle" /></h2>
+          <ul>
+            {urgent.map((u) => (
+              <li key={u.id}><Link href={`/alert/${u.id}`}>{u.title_el}</Link></li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <InstallBanner />
       <Sponsor />
       <Filters tab={tab} scope={scope} nomos={nomos} cat={cat} sub={sub} q={q} subs={subs} />
@@ -109,16 +120,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         </div>
       )}
 
-      {urgent.length > 0 && (
-        <section className="urgent" aria-label="urgent">
-          <h2><T k="urgentTitle" /></h2>
-          <ul>
-            {urgent.map((u) => (
-              <li key={u.id}><Link href={`/alert/${u.id}`}>{u.title_el}</Link></li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       {tab === 'water' && !cat && !sub && !q && !nomos && (
         <aside className="beach-card">

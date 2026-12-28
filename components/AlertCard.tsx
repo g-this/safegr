@@ -40,7 +40,7 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
   const Heading = full ? 'h1' : 'h2';
 
   return (
-    <article className={a.subcategory_el === 'Σεισμοί' ? 'card card-quake' : 'card'} data-allergen={hit.length > 0 ? '1' : undefined} style={{ '--sev': sev.bg } as CSSProperties}>
+    <article className={`card${a.subcategory_el === 'Σεισμοί' ? ' card-quake' : ''}${full ? '' : ' compact'}`} data-allergen={hit.length > 0 ? '1' : undefined} style={{ '--sev': sev.bg } as CSSProperties}>
       <div className="badges">
         {a.subcategory_el !== 'Σεισμοί' && (
           <span className="sev" style={{ background: sev.bg, color: sev.fg }}>
@@ -90,7 +90,7 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
         </>
       )}
 
-      <p className="abstract">{abstract}</p>
+      {full && <p className="abstract">{abstract}</p>}
 
       {full && a.origin_country_el && (
         <p className="origin"><b>{t('origin')}:</b> {a.origin_country_el}</p>
@@ -104,12 +104,25 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
 
       {full && <AlertExtras alert={a} />}
 
+      {full ? (
+        <footer className="source">
+        <p><b>{t('source')}:</b> {a.source_agency}</p>
+        <p>{t('refCode')}: {a.reference_code}</p>
+        <p>{t('published')}: {date}</p>
+        {source && <a href={source} target="_blank" rel="noopener noreferrer">{t('openSource')}</a>}
+      </footer>
+      ) : (
+        <details className="more-info">
+          <summary>{en ? 'More' : 'Περισσότερα'}</summary>
+          <p className="abstract">{abstract}</p>
       <footer className="source">
         <p><b>{t('source')}:</b> {a.source_agency}</p>
         <p>{t('refCode')}: {a.reference_code}</p>
         <p>{t('published')}: {date}</p>
         {source && <a href={source} target="_blank" rel="noopener noreferrer">{t('openSource')}</a>}
       </footer>
+        </details>
+      )}
     </article>
   );
 }
