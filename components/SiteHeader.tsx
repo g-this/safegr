@@ -12,6 +12,23 @@ const Moon = () => (<svg {...svg}><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10
 const Book = () => (<svg {...svg}><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M9 7h6M9 11h6" /></svg>);
 const Sun = () => (<svg {...svg}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" /></svg>);
 
+const PIX: Record<string, string[]> = {
+  product: ['........', '.#......', '.#######', '.#.#.#.#', '.#######', '..#####.', '..#...#.', '.##..##.'],
+  health: ['..####..', '.######.', '##....##', '#.####.#', '#.####.#', '##....##', '.######.', '..####..'],
+  water: ['...##...', '...##...', '..####..', '.######.', '########', '########', '.######.', '..####..'],
+  cyber: ['..####..', '.#....#.', '.#....#.', '########', '###..###', '###..###', '########', '########'],
+  hazard: ['...##...', '..####..', '..#..#..', '.##..##.', '.##..##.', '########', '########', '........'],
+  '72': ['..####..', '.######.', '.#....#.', '########', '##.##.##', '########', '########', '.######.'],
+};
+function Pix({ id }: { id: string }) {
+  const rows = PIX[id] ?? [];
+  return (
+    <svg width="26" height="26" viewBox="0 0 8 8" shapeRendering="crispEdges" fill="currentColor" aria-hidden="true">
+      {rows.flatMap((r, y) => [...r].map((c, x) => (c === '#' ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null)))}
+    </svg>
+  );
+}
+
 const NAV: { id: string; href: string; icon: string; label: Key }[] = [
   { id: 'product', href: '/', icon: '🛒', label: 'tabProducts' },
   { id: 'health', href: '/?tab=health', icon: '💊', label: 'tabHealth' },
@@ -49,7 +66,7 @@ function TopNav() {
       <div className="nav">
         {NAV.map((n) => (
           <Link key={n.id} href={n.href} aria-current={active === n.id ? 'page' : undefined}>
-            <span aria-hidden="true">{n.icon}</span>
+            <span aria-hidden="true"><Pix id={n.id} /></span>
             <span>{t(n.label)}</span>
           </Link>
         ))}

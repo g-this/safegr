@@ -402,3 +402,63 @@ h1, h2, h3, .card-title, .brand-name, .section-title, .page-title { font-family:
   .card { border: 1px solid #999; box-shadow: none; }
   body { background: #fff; }
 }
+
+
+/* ===== pass 2: closer to the mockup ===== */
+body { font-family: var(--mono); font-size: .93rem; }
+.abstract, .prose, .extra-box, .source, .todo-panel, .hint, .crumb, .ref, .ad-text, .beach-card p, .sponsor, .empty, .install p, .check-form, .level-list { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.nav a span:first-child { display: flex; justify-content: center; line-height: 1; }
+.nav a { gap: 4px; padding: 8px 2px; }
+.nav a[aria-current="page"] { outline: 3px solid var(--green); outline-offset: -3px; background: var(--green); }
+
+/* urgent = blue panel */
+.urgent { background: var(--blue); border: 3px solid var(--ink); border-left: 3px solid var(--ink); box-shadow: var(--shadow); padding: 14px; }
+.urgent h2 { color: var(--green); margin: 0 0 10px; font-size: .95rem; text-transform: uppercase; }
+.urgent h2::before { content: "→ "; }
+.urgent ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+.urgent li { margin: 0; background: #fff; border: 3px solid var(--ink); padding: 8px 10px; }
+.urgent a { color: var(--ink); font-family: var(--mono); font-weight: 700; text-decoration: none; }
+.urgent a:hover { background: var(--green); }
+
+/* cards */
+.card { gap: 10px; }
+.card-title { font-size: 1.15rem; text-transform: none; }
+.sev { background: var(--sev) !important; padding: 4px 10px; }
+.card-quake { background: var(--ink); color: #fff; border-color: var(--ink); border-left-color: var(--green); box-shadow: 5px 5px 0 var(--green); }
+.card-quake .card-title a, .card-quake .crumb, .card-quake .source, .card-quake .source p, .card-quake .abstract { color: #fff; }
+.card-quake .source { border-top-color: var(--green); }
+.card-quake .card-title { color: var(--green); }
+.card-quake .card-title a { color: var(--green); }
+.card-quake .tag-nomos { border-color: #fff; }
+.card-quake .btn { background: var(--green); color: var(--ink); border-color: #fff; box-shadow: 4px 4px 0 #fff; }
+.card-quake .btn-ghost { background: #fff; }
+.card-quake .fallback { background: transparent; border: 3px solid var(--green); }
+
+/* fallback image card */
+.fallback { background: var(--ink); color: #fff; border: 3px solid var(--ink); border-bottom: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--blue); padding: 14px; }
+.fb-logo { font-family: var(--mono); text-transform: lowercase; }
+.fb-logo img { border: 2px solid #fff; border-radius: 0; image-rendering: pixelated; }
+.fb-brand { font-family: var(--mono); color: var(--green); font-size: 1.4rem; text-transform: uppercase; }
+.fb-ref { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+
+/* push CTA */
+.push-cta { background: var(--green); border: 3px solid var(--ink); box-shadow: var(--shadow); padding: 14px 16px; }
+.push-cta h2 { text-transform: uppercase; font-size: 1.05rem; }
+.push-cta p { color: var(--ink); }
+.push-cta .btn { background: var(--ink); color: var(--green); }
+.beach-card { background: #fff; box-shadow: var(--shadow); }
+
+/* hero: pixel arrows */
+.hero-bar { background: var(--green); display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.hero-bar::before, .hero-bar::after { content: "▲"; color: var(--ink); font-size: 1.1rem; }
+.scan-row .btn { width: 100%; justify-content: flex-start; padding-left: 14px; }
+.section-title { text-transform: uppercase; }
+[data-theme="dark"] .urgent { background: #2A1BB0; border-color: #F2F1EC; }
+[data-theme="dark"] .urgent li { background: #0B0B1A; border-color: #F2F1EC; }
+[data-theme="dark"] .urgent h2 { color: var(--green); }
+[data-theme="dark"] .urgent a { color: var(--green); }
+[data-theme="dark"] .push-cta p, [data-theme="dark"] .push-cta h2 { color: #0B0B1A; }
+[data-theme="dark"] .push-cta .btn { background: #0B0B1A; color: var(--green); border-color: #0B0B1A; box-shadow: 4px 4px 0 #0B0B1A; }
+[data-theme="dark"] .beach-card:not(.push-cta) { background: var(--card); }
+[data-theme="dark"] .card-quake { background: #000; border-color: var(--green); }
+[data-theme="dark"] .card-quake .btn { color: #0B0B1A; border-color: #fff; }

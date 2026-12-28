@@ -57,7 +57,7 @@ export default function PushButton() {
 
   const sorted = [...NOMOI].sort((a, b) => a[lang].localeCompare(b[lang], lang));
   return (
-    <aside className="beach-card" aria-label={en ? 'Notifications' : 'Ειδοποιήσεις'}>
+    <aside className="beach-card push-cta" aria-label={en ? 'Notifications' : 'Ειδοποιήσεις'}>
       <h2>🔔 {en ? 'Get notified' : 'Ειδοποιήσεις στο κινητό'}</h2>
       {state === 'on' ? (
         <>

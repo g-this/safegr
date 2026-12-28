@@ -39,7 +39,7 @@ export default function AlertCard({ alert: a, full = false }: { alert: Alert; fu
   const Heading = full ? 'h1' : 'h2';
 
   return (
-    <article className="card" data-allergen={hit.length > 0 ? '1' : undefined} style={{ '--sev': sev.bg } as CSSProperties}>
+    <article className={a.subcategory_el === 'Σεισμοί' ? 'card card-quake' : 'card'} data-allergen={hit.length > 0 ? '1' : undefined} style={{ '--sev': sev.bg } as CSSProperties}>
       <div className="badges">
         {a.subcategory_el !== 'Σεισμοί' && (
           <span className="sev" style={{ background: sev.bg, color: sev.fg }}>

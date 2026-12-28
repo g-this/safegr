@@ -165,8 +165,7 @@ const en: Record<Key, string> = {
 export const UI: Record<Lang, Record<Key, string>> = { el, en };
 
 export function severityMeta(n: number): { key: Key; bg: string; fg: string } {
-  if (n >= 5) return { key: 'sevDanger', bg: '#991B1B', fg: '#FFFFFF' };
-  if (n === 4) return { key: 'sevDanger', bg: '#C2410C', fg: '#FFFFFF' };
-  if (n === 3) return { key: 'sevCaution', bg: '#F59E0B', fg: '#0F2942' };
-  return { key: 'sevPrecaution', bg: '#0F766E', fg: '#FFFFFF' };
+  if (n >= 4) return { key: 'sevDanger', bg: '#E10F18', fg: '#FFFFFF' };
+  if (n === 3) return { key: 'sevCaution', bg: '#4A2FFF', fg: '#FFFFFF' };
+  return { key: 'sevPrecaution', bg: '#0B0B1A', fg: '#1FFF2A' };
 }
