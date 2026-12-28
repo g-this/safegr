@@ -74,9 +74,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       {(tab === 'product' || tab === 'import' ? unfiltered : true) && (
         <section className="hero" aria-hidden="true">
           <div className="hero-main">
-            {(tab === 'product' || tab === 'import') && <p className="hero-kicker"><T k="heroKicker" /></p>}
             <p className="hero-title"><T k={tab === 'health' ? 'heroTitleHealth' : tab === 'water' ? 'heroTitleWater' : tab === 'cyber' ? 'heroTitleCyber' : tab === 'hazard' ? 'heroTitleHazard' : 'heroTitle'} /></p>
-            <p className="hero-text"><T k={tab === 'health' ? 'heroTextHealth' : tab === 'water' ? 'heroTextWater' : tab === 'cyber' ? 'heroTextCyber' : tab === 'hazard' ? 'heroTextHazard' : 'heroText'} /></p>
+            <p className="hero-text"><T k={tab === 'health' ? 'healthNote' : tab === 'water' ? (nomos ? 'waterNote' : 'heroTextWater') : tab === 'cyber' ? 'cyberNote' : tab === 'hazard' ? 'hazardNote' : 'heroText'} /></p>
           </div>
           <div className="hero-bar" />
         </section>

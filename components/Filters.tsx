@@ -28,7 +28,7 @@ export default function Filters({ subs, ...state }: Props) {
   return (
     <section className="filters">
       {state.tab === 'import' || state.tab === 'health' || state.tab === 'hazard' ? (
-        <p className="hint">{t(state.tab === 'health' ? 'healthNote' : state.tab === 'hazard' ? 'hazardNote' : 'importsNote')}</p>
+        null
       ) : state.tab === 'product' || state.tab === 'cyber' ? (
         <>
           <div className="pills pills-scope" role="group" aria-label={t(state.tab === 'cyber' ? 'tabCyber' : 'tabProducts')}>
@@ -36,7 +36,6 @@ export default function Filters({ subs, ...state }: Props) {
               <button key={v} type="button" aria-pressed={state.scope === v} onClick={() => go({ scope: v })}><PixText>{t(k)}</PixText></button>
             ))}
           </div>
-          {state.tab === 'cyber' && <p className="hint">{t('cyberNote')}</p>}
         </>
       ) : (
         <>
@@ -47,7 +46,6 @@ export default function Filters({ subs, ...state }: Props) {
               {nomoi.map((n) => <option key={n.el} value={n.el}>{n[lang]}</option>)}
             </select>
           </label>
-          {state.nomos && <p className="hint">{t('waterNote')}</p>}
         </>
       )}
 
@@ -63,7 +61,6 @@ export default function Filters({ subs, ...state }: Props) {
         </div>
       )}
 
-      {state.cat && <p className="hint">{cats.find((c) => c.el === state.cat)?.[lang]}</p>}
 
       {subs.length > 0 && (
         <div className="pills pills-sub" role="group" aria-label={t('subcategories')}>
