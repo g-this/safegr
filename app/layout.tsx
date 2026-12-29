@@ -6,6 +6,7 @@ import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import { SITE_URL } from '@/lib/i18n';
 import Track from '@/components/Track';
+import ScrollFx from '@/components/ScrollFx';
 import { Suspense } from 'react';
 import { CF_BEACON_TOKEN } from '@/lib/config';
 
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <p className="splash-name">asfales<span>.gr</span></p>
           <p className="splash-tag">Ανακλήσεις προϊόντων &amp; ποιότητα νερού</p>
         </div>
+        <ScrollFx />
         <a className="skip-link" href="#main-content">Μετάβαση στο περιεχόμενο / Skip to content</a>
         <LangProvider>
           <Suspense fallback={null}><Track /></Suspense>

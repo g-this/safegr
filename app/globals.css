@@ -629,3 +629,24 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 main.wrap { padding-bottom: var(--s5); }
 .site-footer { padding-top: var(--s5); padding-bottom: var(--s3); }
 @media (max-width: 640px) { .hero { padding: var(--s2) var(--gutter); } }
+
+/* ===== pass 7: smooth scrolling, speed feel, 3D scroll parallax (driven by ScrollFx variables) ===== */
+:root { --sy: 0; --v: 0; --p: 0; }
+.nav-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--green); transform-origin: 0 50%; transform: scaleX(var(--p)); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero { perspective: 1100px; }
+  .hero-inner { transform-style: preserve-3d; transform: rotateX(calc(var(--sy) * .012deg)) rotateY(calc(var(--v) * 4deg)); }
+  .hero-copy { animation: none; transform: translateZ(40px) translateY(calc(var(--sy) * -.06px)); }
+  .hero-3d { transform: translateZ(110px) translateY(calc(var(--sy) * .05px)); }
+  .shield3d { animation: none; transform: rotateX(calc(-12deg + var(--sy) * .02deg)) rotateY(calc(-28deg + var(--sy) * .1deg + var(--v) * 20deg)) translateY(calc(var(--sy) * .08px)); }
+  .hero-glow { animation: none; transform: translate(calc(var(--sy) * -.05px), calc(var(--sy) * .25px)) scale(calc(1 + var(--sy) * .0004)); }
+  .hero-grid { animation: none; transform: translateY(calc(var(--sy) * .1px)) skewY(calc(var(--v) * 3deg)); }
+  .hero-light { transform: translateX(calc(var(--v) * 24px)); }
+  /* speed feel: the list leans into the scroll direction, cards sit at different depths */
+  .list { perspective: 1100px; perspective-origin: 50% 40%; }
+  .list > li { transform: rotateX(calc(var(--v) * -5deg)) translateZ(calc(var(--z, 0px) * var(--v))); }
+  .list > li:nth-child(3n + 1) { --z: 64px; }
+  .list > li:nth-child(3n + 2) { --z: -48px; }
+  .urgent li { transform: translateX(calc(var(--v) * 10px)); }
+  .hero-bar { transform: scaleX(calc(1 + var(--v) * var(--v) * .02)); }
+}
