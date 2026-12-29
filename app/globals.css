@@ -650,3 +650,7 @@ main.wrap { padding-bottom: var(--s5); }
   .urgent li { transform: translateX(calc(var(--v) * 10px)); }
   .hero-bar { transform: scaleX(calc(1 + var(--v) * var(--v) * .02)); }
 }
+
+/* ===== pass 8: cards stay still (no pop-in, no tilt) ===== */
+.card, .urgent li { animation: none !important; opacity: 1; }
+.list, .list > li, .urgent li { perspective: none; transform: none; }
