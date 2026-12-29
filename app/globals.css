@@ -600,3 +600,32 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   }
 }
 @media print { .hero-3d, .hero-glow, .hero-grid, .hero-light { display: none !important; } body::before { display: none; } .hero, .urgent { width: auto; margin: 0 0 var(--s2); background: #fff !important; color: #000 !important; } }
+
+/* ===== pass 6: more compact ===== */
+.hero { padding: var(--s3) var(--gutter); margin-bottom: var(--s2); }
+.hero .hero-title { font-size: clamp(var(--t3), 7vw, var(--t5)); text-shadow: 3px 3px 0 var(--ink); }
+.hero[data-tab="health"] .hero-title { text-shadow: 3px 3px 0 #fff; }
+.hero-copy { padding: var(--s2); box-shadow: 4px 4px 0 var(--ink), inset 0 1px 0 rgba(255, 255, 255, .45); }
+.hero .hero-text { margin-top: var(--s1); font-size: var(--t0); line-height: 1.5; }
+.hero-inner { gap: var(--s3); }
+.hero-3d { width: 152px; height: 160px; }
+.shield3d { left: 20px; width: 112px; height: 112px; }
+.hero-floor { left: 16px; right: 16px; bottom: 16px; height: 16px; }
+.urgent { padding: var(--s2) var(--gutter); margin-bottom: var(--s2); }
+.urgent h2 { margin-bottom: var(--s1); }
+.urgent ul { gap: var(--s1); }
+.urgent li { padding: 4px var(--s1); }
+.nav a { padding: 4px 2px; gap: 2px; }
+.brand-link img { width: 40px; height: 40px; }
+.site-header { padding-top: calc(var(--s1) + env(safe-area-inset-top)); padding-bottom: var(--s1); }
+.card { padding: var(--s1) var(--s2) var(--s2); gap: 6px; }
+.card.compact .actions .btn { min-height: 40px; padding: 4px var(--s1); }
+.card.compact .media img { max-height: 112px; }
+.more-info summary { min-height: 40px; }
+.list { gap: var(--s2); }
+.filters { margin-bottom: var(--s1); }
+.tabs button, .field select { min-height: 44px; }
+.pills button { min-height: 40px; }
+main.wrap { padding-bottom: var(--s5); }
+.site-footer { padding-top: var(--s5); padding-bottom: var(--s3); }
+@media (max-width: 640px) { .hero { padding: var(--s2) var(--gutter); } }
