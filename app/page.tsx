@@ -10,6 +10,7 @@ import InstallBanner from '@/components/InstallBanner';
 import PushButton from '@/components/PushButton';
 import BreachCheck from '@/components/BreachCheck';
 import T from '@/components/T';
+import Hero3D from '@/components/Hero3D';
 import { pickAd } from '@/lib/ads';
 import { getAlerts, getBeaches, getLastUpdate, getSourceRuns, getSubcategories, getUrgent } from '@/lib/db';
 import { BEACH_SUB, NOMOI, TAXONOMY, type Tab } from '@/lib/nomoi';
@@ -72,11 +73,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
     <main className="wrap">
       <h1 className="sr-only">asfales.gr: ανακλήσεις προϊόντων και ποιότητα νερού</h1>
       {(tab === 'product' || tab === 'import' ? unfiltered : true) && (
-        <section className="hero" aria-hidden="true">
-          <div className="hero-main">
-            <p className="hero-title"><T k={tab === 'health' ? 'heroTitleHealth' : tab === 'water' ? 'heroTitleWater' : tab === 'cyber' ? 'heroTitleCyber' : tab === 'hazard' ? 'heroTitleHazard' : 'heroTitle'} /></p>
-            <p className="hero-text"><T k={tab === 'health' ? 'healthNote' : tab === 'water' ? (nomos ? 'waterNote' : 'heroTextWater') : tab === 'cyber' ? 'cyberNote' : tab === 'hazard' ? 'hazardNote' : 'heroText'} /></p>
+        <section className="hero" data-tab={tab}>
+          <div className="hero-glow" />
+          <div className="hero-grid" />
+          <div className="hero-inner">
+            <div className="hero-copy">
+              <p className="hero-title"><T k={tab === 'health' ? 'heroTitleHealth' : tab === 'water' ? 'heroTitleWater' : tab === 'cyber' ? 'heroTitleCyber' : tab === 'hazard' ? 'heroTitleHazard' : 'heroTitle'} /></p>
+              <p className="hero-text"><T k={tab === 'health' ? 'healthNote' : tab === 'water' ? (nomos ? 'waterNote' : 'heroTextWater') : tab === 'cyber' ? 'cyberNote' : tab === 'hazard' ? 'hazardNote' : 'heroText'} /></p>
+            </div>
+            <Hero3D />
           </div>
+          <div className="hero-light" />
           <div className="hero-bar" />
         </section>
       )}
