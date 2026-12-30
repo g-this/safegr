@@ -1,13 +1,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "asfales",
-  "main": ".open-next/worker.js",
+  "main": "edge/worker.mjs",
   "compatibility_date": "2025-05-05",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "d1_databases": [
     { "binding": "DB", "database_name": "asfales-db", "database_id": "7daf6e49-438b-4f8c-b5f3-712b8323e6b2" }
   ],
+  // the id of the deployed version separates the cached pages of one deployment from the next (edge/cache.ts)
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "routes": [
     { "pattern": "asfales.gr", "custom_domain": true },
     { "pattern": "www.asfales.gr", "custom_domain": true }
