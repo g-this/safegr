@@ -15,7 +15,7 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
-from common import QuotaExhausted, d1, gemini_json, get_text, insert, log
+from common import QuotaExhausted, d1, gemini_json, get_text, insert, log, record_run
 from taxonomy import NATIONWIDE, NOMOI
 
 FEED = os.getenv("METEOALARM_FEED") or "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-greece"
@@ -85,6 +85,7 @@ def main():
     log(f"MeteoAlarm feed: {len(recs)} entries" + (f"; first entry starts: {recs[0]['text'][:200]!r}" if recs else ""))
     if not recs:
         log("nothing to do (no entries: no active warnings, or an unexpected format)")
+        record_run("ok", 0, 0, "")
         return
 
     known = {x["id"] for x in d1("SELECT id FROM alerts WHERE id LIKE 'meteo-%'")}

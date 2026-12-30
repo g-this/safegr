@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from common import UA, d1, generic_words, log, same_recall
+from common import UA, d1, generic_words, log, record_run, same_recall
 
 SITE = "https://asfales.gr"
 MIN_SEVERITY = int(os.getenv("CHAN_MIN_SEVERITY") or "1")
@@ -201,6 +201,7 @@ def main():
             failed_all = False
     if failed_all:
         sys.exit(1)
+    record_run("ok", 0, 0, "")  # clears the error of an earlier crash; check_health.py reads it
 
 
 if __name__ == "__main__":
