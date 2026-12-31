@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { JetBrains_Mono } from 'next/font/google';
+import { Manrope } from 'next/font/google';
 import './globals.css';
 import { LangProvider } from '@/components/LangProvider';
 import SiteHeader from '@/components/SiteHeader';
@@ -10,7 +10,7 @@ import ScrollFx from '@/components/ScrollFx';
 import { Suspense } from 'react';
 import { CF_BEACON_TOKEN } from '@/lib/config';
 
-const mono = JetBrains_Mono({ subsets: ['latin', 'greek'], weight: ['400', '700', '800'], variable: '--font-mono', display: 'swap' });
+const mono = Manrope({ subsets: ['latin', 'greek'], weight: ['500', '700', '800'], variable: '--font-mono', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
