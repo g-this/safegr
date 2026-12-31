@@ -1,6 +1,6 @@
 // Service worker: keeps the app installable and lets recently visited pages open without a connection.
 // Pages are network-first (fresh data when online); static files are cache-first. /api and feeds are never cached.
-const V = 'asfales-v5';
+const V = 'asfales-v6';
 const PAGES = V + '-pages';
 const ASSETS = V + '-assets';
 const MAX_PAGES = 40;
