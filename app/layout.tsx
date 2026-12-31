@@ -67,6 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div id="main-content" tabIndex={-1}>{children}</div>
           <SiteFooter />
         </LangProvider>
+        <script defer src="/festive.js" />
         {CF_BEACON_TOKEN && (
           <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })} />
         )}
