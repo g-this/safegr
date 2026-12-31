@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Manrope } from 'next/font/google';
+import { JetBrains_Mono, Manrope } from 'next/font/google';
 import './globals.css';
 import { LangProvider } from '@/components/LangProvider';
 import SiteHeader from '@/components/SiteHeader';
@@ -10,6 +10,7 @@ import ScrollFx from '@/components/ScrollFx';
 import { Suspense } from 'react';
 import { CF_BEACON_TOKEN } from '@/lib/config';
 
+const pix = JetBrains_Mono({ subsets: ['latin', 'greek'], weight: ['700', '800'], variable: '--font-pix', display: 'swap' });
 const mono = Manrope({ subsets: ['latin', 'greek'], weight: ['500', '700', '800'], variable: '--font-mono', display: 'swap' });
 
 export const metadata: Metadata = {
@@ -32,7 +33,7 @@ export const viewport: Viewport = { themeColor: '#4A2FFF', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="el" className={mono.variable} suppressHydrationWarning>
+    <html lang="el" className={`${mono.variable} ${pix.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
