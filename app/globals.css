@@ -703,7 +703,7 @@ body::before { background: radial-gradient(70vmax 45vmax at 95% -8%, rgba(74, 47
 .hq-box input { flex: 1; min-width: 0; height: 48px; border: 0; background: transparent; color: var(--ink); font: 800 1.05rem/1.2 var(--mono); }
 .hq-box input::-webkit-search-cancel-button { display: none; }
 .hq-ty { position: absolute; left: 34px; top: 50%; height: 24px; margin-top: -12px; pointer-events: none; font: 800 1.05rem/24px var(--mono); color: var(--ink); }
-.hq-ty span { position: absolute; left: 0; top: 0; overflow: hidden; white-space: nowrap; box-sizing: content-box; width: calc(var(--n) * 1ch); border-right: 3px solid var(--blue); animation: 12s infinite; }
+.hq-ty span { position: absolute; left: 0; top: 0; overflow: hidden; white-space: nowrap; box-sizing: content-box; width: calc(var(--n) * 1ch); border-right: 3px solid var(--blue); animation-duration: 12s; animation-iteration-count: infinite; animation-timing-function: steps(8, end); }
 .hq-ty .hq-1 { animation-name: hq-a; } .hq-ty .hq-2 { animation-name: hq-b; } .hq-ty .hq-3 { animation-name: hq-c; }
 @keyframes hq-a { 0% { width: 0; animation-timing-function: steps(8, end); } 10% { width: calc(var(--n) * 1ch); } 27% { width: calc(var(--n) * 1ch); animation-timing-function: steps(8, end); } 31%, 100% { width: 0; } }
 @keyframes hq-b { 0%, 33% { width: 0; animation-timing-function: steps(8, end); } 43% { width: calc(var(--n) * 1ch); } 60% { width: calc(var(--n) * 1ch); animation-timing-function: steps(8, end); } 64%, 100% { width: 0; } }
