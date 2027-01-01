@@ -11,6 +11,8 @@ import PushButton from '@/components/PushButton';
 import BreachCheck from '@/components/BreachCheck';
 import T from '@/components/T';
 import Hero3D from '@/components/Hero3D';
+import HeroSearch from '@/components/HeroSearch';
+import Ticker from '@/components/Ticker';
 import { pickAd } from '@/lib/ads';
 import { getAlerts, getBeaches, getLastUpdate, getSourceRuns, getSubcategories, getUrgent } from '@/lib/db';
 import { BEACH_SUB, NOMOI, TAXONOMY, type Tab } from '@/lib/nomoi';
@@ -72,14 +74,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   return (
     <main className="wrap">
       <h1 className="sr-only">asfales.gr: ανακλήσεις προϊόντων και ποιότητα νερού</h1>
+      {unfiltered && <Ticker titles={alerts.slice(0, 8).map((a) => a.title_el)} />}
       {(tab === 'product' || tab === 'import' ? unfiltered : true) && (
         <section className="hero" data-tab={tab}>
           <div className="hero-glow" />
+          <div className="hero-dither" />
           <div className="hero-grid" />
           <div className="hero-inner">
             <div className="hero-copy">
               <p className="hero-title"><T k={tab === 'health' ? 'heroTitleHealth' : tab === 'water' ? 'heroTitleWater' : tab === 'cyber' ? 'heroTitleCyber' : tab === 'hazard' ? 'heroTitleHazard' : 'heroTitle'} /></p>
               <p className="hero-text"><T k={tab === 'health' ? 'healthNote' : tab === 'water' ? (nomos ? 'waterNote' : 'heroTextWater') : tab === 'cyber' ? 'cyberNote' : tab === 'hazard' ? 'hazardNote' : 'heroText'} /></p>
+              <HeroSearch tab={tab} />
             </div>
             <Hero3D />
           </div>
@@ -105,6 +110,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       {tab === 'product' && (
         <>
           <p className="scan-row">
+            <span className="scan-demo" aria-hidden="true"><i className="scan-laser" /></span>
             <Link className="btn btn-ghost" href="/check"><span aria-hidden="true">▮▯▮▮ </span><T k="scanBtn" /></Link>
           </p>
           <AllergyBar />

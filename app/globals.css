@@ -688,3 +688,33 @@ body::before { background: radial-gradient(70vmax 45vmax at 95% -8%, rgba(74, 47
 .nav-bar { box-shadow: 0 8px 22px rgba(11, 11, 26, .4); }
 .icon-btn { box-shadow: 3px 3px 0 var(--ink), 0 6px 14px rgba(0, 0, 0, .25); }
 .media img { box-shadow: 0 8px 20px rgba(11, 11, 26, .2); }
+
+/* pass 10: live ticker, typed search, dither, scan laser, footer ground (ported from the "ΕΠΟΜΕΝΟ" mockup) */
+.tick { overflow: hidden; height: 36px; width: 100vw; margin: calc(var(--s2) * -1) calc(50% - 50vw) 0; background: #FFD23F; color: var(--ink); border-bottom: 3px solid var(--ink); }
+.tick-in { display: flex; width: max-content; white-space: nowrap; animation: tick-mq 70s linear infinite; font-family: var(--mono); font-weight: 800; font-size: 12px; line-height: 33px; letter-spacing: .04em; text-transform: uppercase; }
+.tick-in span { padding-right: 24px; }
+@keyframes tick-mq { to { transform: translateX(-50%); } }
+.tick + .hero { margin-top: 0; }
+.hero-dither { position: absolute; z-index: 1; inset: 0; pointer-events: none; background: conic-gradient(#0000 25%, rgba(0, 0, 0, .14) 0 50%, #0000 0 75%, rgba(0, 0, 0, .14) 0) 0 0 / 8px 8px; animation: hero-dith 10s steps(8) infinite; }
+@keyframes hero-dith { to { background-position: 64px 64px; } }
+.hq { margin-top: var(--s3); }
+.hq-box { position: relative; display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 6px 0 12px; background: #fff; color: var(--ink); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+.hq-g { font-family: var(--mono); font-weight: 800; color: var(--blue); }
+.hq-box input { flex: 1; min-width: 0; height: 48px; border: 0; background: transparent; color: var(--ink); font: 800 1.05rem/1.2 var(--mono); }
+.hq-box input::-webkit-search-cancel-button { display: none; }
+.hq-ty { position: absolute; left: 34px; top: 50%; height: 24px; margin-top: -12px; pointer-events: none; font: 800 1.05rem/24px var(--mono); color: var(--ink); }
+.hq-ty span { position: absolute; left: 0; top: 0; overflow: hidden; white-space: nowrap; box-sizing: content-box; width: calc(var(--n) * 1ch); border-right: 3px solid var(--blue); animation: 12s infinite; }
+.hq-1 { animation-name: hq-a; } .hq-2 { animation-name: hq-b; } .hq-3 { animation-name: hq-c; }
+@keyframes hq-a { 0% { width: 0; animation-timing-function: steps(8, end); } 10% { width: calc(var(--n) * 1ch); } 27% { width: calc(var(--n) * 1ch); animation-timing-function: steps(8, end); } 31%, 100% { width: 0; } }
+@keyframes hq-b { 0%, 33% { width: 0; animation-timing-function: steps(8, end); } 43% { width: calc(var(--n) * 1ch); } 60% { width: calc(var(--n) * 1ch); animation-timing-function: steps(8, end); } 64%, 100% { width: 0; } }
+@keyframes hq-c { 0%, 66% { width: 0; animation-timing-function: steps(8, end); } 77% { width: calc(var(--n) * 1ch); } 94% { width: calc(var(--n) * 1ch); animation-timing-function: steps(8, end); } 98%, 100% { width: 0; } }
+.hq-box input:focus ~ .hq-ty, .hq-box input:not(:placeholder-shown) ~ .hq-ty { display: none; }
+.hq-go { flex: none; width: 44px; height: 44px; border: 3px solid var(--ink); background: var(--green); color: var(--ink); font: 800 1.2rem var(--mono); cursor: pointer; }
+.scan-demo { position: relative; display: block; height: 48px; margin-bottom: 8px; overflow: hidden; background-color: #fff; border: 3px solid var(--ink); background-image: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px, var(--ink) 6px 7px, transparent 7px 12px, var(--ink) 12px 16px, transparent 16px 19px); }
+.scan-laser { position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--red); box-shadow: 0 0 10px 3px var(--red); animation: scan-laser 3.2s ease-in-out infinite; }
+@keyframes scan-laser { 0%, 100% { top: 0; } 50% { top: calc(100% - 4px); } }
+.site-footer { padding-bottom: calc(46px + env(safe-area-inset-bottom)); }
+.site-footer::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; border-top: 3px solid var(--ink); background: repeating-linear-gradient(90deg, var(--green) 0 24px, var(--ink) 24px 28px); animation: foot-gnd 2.8s steps(7) infinite; }
+@keyframes foot-gnd { to { background-position: -28px 0; } }
+@media print { .tick, .hq, .scan-demo, .hero-dither, .site-footer::after { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .tick-in, .hero-dither, .hq-ty span, .scan-laser, .site-footer::after { animation: none !important; } .hq-2, .hq-3 { display: none; } }
